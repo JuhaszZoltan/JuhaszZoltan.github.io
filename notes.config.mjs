@@ -99,7 +99,7 @@ export const notes = [
     color: '#1D2733', onColor: '#FFFFFF', accent: '#34506B', accentDark: '#B4C9DC',
     summary: 'Egy platformjáték felépítése az első sprite-tól a kiadásig: mozgás, harc, ellenségek, hang, pályák, menük, mentés.',
     needs: 'Unity 6.7 LTS és Visual Studio 2026.',
-    project: { title: 'Cinderwood', slug: 'cinderwood', repo: 'Unity2DCinderwood2026', gdd: 'docs/cinderwood-gdd.md', playUrl: '' },
+    project: { title: 'Cinderwood', slug: 'cinderwood', repo: 'Unity2DCinderwood2026', gdd: 'docs/cinderwood-gdd.md', playUrl: 'https://juhaszzoltan.github.io/cinderwood/' },
   },
   {
     slug: 'git-github',
