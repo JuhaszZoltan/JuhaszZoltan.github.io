@@ -40,11 +40,11 @@ function splitByHeading(text, level) {
   return parts.map(({ title, lines }) => ({ title, body: lines.join('\n') }));
 }
 
-/** „03 – Cím”, „3. fejezet: Cím”, „A függelék – Cím”, „Függelék”, „Fogalomtár” */
+/** „03 – Cím”, „3. fejezet: Cím”, „A függelék – Cím”, „A függelék: Cím”, „Függelék”, „Fogalomtár” */
 function parseChapterTitle(title) {
   let m = title.match(/^(\d+) – (.+)$/) ?? title.match(/^(\d+)\. fejezet: (.+)$/);
   if (m) return { number: m[1], slug: m[1].padStart(2, '0'), title: capitalize(m[2]) };
-  m = title.match(/^([A-Z])(?:\.? függelék)? – (.+)$/);
+  m = title.match(/^([A-Z])(?:\.? függelék)? – (.+)$/) ?? title.match(/^([A-Z]) (?:függelék|kiegészítő): (.+)$/);
   if (m) return { number: m[1], slug: m[1].toLowerCase(), title: capitalize(m[2]) };
   return { number: '', slug: { 'Függelék': 'appendix', 'Fogalomtár': 'glossary' }[title] ?? slugify(title), title };
 }
