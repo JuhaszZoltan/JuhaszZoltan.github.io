@@ -297,3 +297,8 @@ span.soon { cursor: default; }
 .version.complete { border-color: #1D6B3C; background: #1D6B3C; color: #FFFFFF; }
 :root[data-theme="dark"] .version.complete { border-color: #8ADBA5; background: #8ADBA5; color: #10201A; }
 .top.colored .soon { color: inherit; opacity: .72; }
+
+/* Folyamatos olvasás: az egymás alá betöltött részek */
+.leaf + .leaf { max-width: 760px; margin-top: 56px; padding-top: 56px; border-top: 3px solid var(--ink); }
+.leaf:not(:last-child) .pager { display: none; }
+@media print { .leaf + .leaf { border: 0; margin: 0; } }

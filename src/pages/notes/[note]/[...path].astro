@@ -31,7 +31,7 @@ const issue = `${note.repoUrl}/issues/new?title=${encodeURIComponent(`${chapter.
       <a href={note.url}>Az összes fejezet</a>
     </div>
   </div></nav>
-  <main>
+  <main><div class="leaf">
     <article class="article" data-pagefind-body data-note={note.short} data-pagefind-filter="note[data-note]" data-pagefind-meta="note[data-note]">
       <h1 data-pagefind-weight="4">{number}<Fragment set:html={heading.titleHtml} /></h1>
       <div class="text" set:html={renderPage(page)} />
@@ -49,6 +49,10 @@ const issue = `${note.repoUrl}/issues/new?title=${encodeURIComponent(`${chapter.
       </nav>
       <p class="report">Hibát találtál ezen az oldalon? <a href={issue}>Jelezd a GitHubon</a>.</p>
     </div>
-  </main>
+  </div></main>
 </div>
+<script>
+import { startReading } from '../../../lib/reader.js';
+startReading();
+</script>
 </Base>

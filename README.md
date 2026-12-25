@@ -29,6 +29,7 @@ A `.github/workflows/publish.yml` minden push után és naponta egyszer újraép
 | blogbejegyzést írni | `src/content/blog/<cim-angolul>.md` |
 | a kinézeten változtatni | `src/styles/site.css` |
 | a jegyzetek Markdownjának feldolgozása | `src/lib/markdown.mjs`, `src/lib/notes.mjs` |
+| folyamatos olvasás (a következő rész betöltése görgetéskor) | `src/lib/reader.js` |
 
 ## Licenc
 

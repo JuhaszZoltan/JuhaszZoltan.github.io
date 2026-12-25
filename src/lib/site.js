@@ -5,6 +5,23 @@ const save = (key, value) => { try { localStorage.setItem(key, value); } catch {
 
 let engine, openDialog;
 
+export function addCopyButtons(part) {
+  for (const block of part.querySelectorAll('.text .code')) {
+    const button = Object.assign(document.createElement('button'), { type: 'button', className: 'copy', textContent: 'Másolás' });
+    button.setAttribute('aria-label', 'Kód másolása');
+    button.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText($('code', block).textContent);
+        button.textContent = 'Kimásolva';
+      } catch {
+        button.textContent = 'Nem sikerült';
+      }
+      setTimeout(() => { button.textContent = 'Másolás'; }, 2000);
+    });
+    block.prepend(button);
+  }
+}
+
 /** Egy oldal elemeinek bekötése. */
 export function init() {
   const themeButton = $('[data-theme-button]');
@@ -31,20 +48,7 @@ export function init() {
     showNav();
   }
 
-  for (const block of document.querySelectorAll('.text .code')) {
-    const button = Object.assign(document.createElement('button'), { type: 'button', className: 'copy', textContent: 'Másolás' });
-    button.setAttribute('aria-label', 'Kód másolása');
-    button.addEventListener('click', async () => {
-      try {
-        await navigator.clipboard.writeText($('code', block).textContent);
-        button.textContent = 'Kimásolva';
-      } catch {
-        button.textContent = 'Nem sikerült';
-      }
-      setTimeout(() => { button.textContent = 'Másolás'; }, 2000);
-    });
-    block.prepend(button);
-  }
+  addCopyButtons(document);
 
   const routeButton = $('[data-route-button]');
   routeButton?.addEventListener('click', () => {
