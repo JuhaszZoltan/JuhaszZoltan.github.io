@@ -1,0 +1,31 @@
+---
+import Base from '../layouts/Base.astro';
+import { Content } from '../content/about.md';
+---
+<Base title="Bemutatkozás" description="Juhász Zoltán szoftverfejlesztő szakoktató: mit tanít, és hogyan készülnek a jegyzetei." current="about">
+<main class="wrap sheet" data-pagefind-body data-pagefind-meta="note:Bemutatkozás">
+  <div class="intro">
+    <div class="portrait"><mark>[portré]</mark></div>
+    <div class="text lead">
+      <h1>Juhász Zoltán</h1>
+      <Content />
+      <p><a class="button" href="/cv/">Szakmai önéletrajz</a></p>
+    </div>
+  </div>
+  <h2>Ahogy a jegyzeteket írom</h2>
+  <div class="columns">
+    <section><h3>Egyszerre egy-két új dolog</h3><p>Minden feladat legfeljebb két új elemet hoz, a többi már ismert.</p></section>
+    <section><h3>Hétköznapi helyzetek</h3><p>Pénzváltó, mozi, traffipax. Kevés matematika, és olvasható kód a cél.</p></section>
+    <section><h3>Te ellenőrzöd a megoldást</h3><p>A minta kimenet és az Ellenőrizd táblázat megmutatja, mikor jó a program.</p></section>
+  </div>
+  <p>A döntéseim hátteréről a <a href="/faq/">gyakori kérdéseknél</a> olvashatsz. A jegyzetek mások munkájára is építenek: <a href="/credits/">nekik köszönöm</a>.</p>
+  <div class="columns">
+    <section><h2>Írj nekem</h2>
+      <p>Hibát találtál egy jegyzetben? A GitHubon, a jegyzet repójában nyiss egy issue-t, így a javítás is ott követhető.</p>
+      <p>Másban: <mark>[nyilvános e-mail-cím]</mark> vagy <a href="https://www.linkedin.com/in/juhaszzoltan/">LinkedIn</a>.</p></section>
+    <section id="support"><h2>Ha szeretnéd támogatni a munkámat</h2>
+      <p>Ha hasznos volt egy jegyzet, mutasd meg másnak is, vagy adj neki csillagot a GitHubon.</p>
+      <p>Pénzzel is támogathatsz, ha szeretnél: <mark>[támogatási link]</mark>. Ez önkéntes, a jegyzetek enélkül is ingyenesek.</p></section>
+  </div>
+</main>
+</Base>

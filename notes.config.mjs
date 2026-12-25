@@ -1,0 +1,153 @@
+// A weboldalon megjelenő jegyzetek. Új jegyzet: egy új elem ide, a többit az építés elvégzi.
+// pdfPages: a kiadott PDF oldalszáma (ettől függ a könyv vastagsága a főoldalon).
+// route: a "rövid út" fejezetei, ha a jegyzetnek van ilyenje.
+export const github = 'https://github.com/JuhaszZoltan';
+
+export const notes = [
+  {
+    slug: 'python',
+    repo: 'PythonBasics2026',
+    title: 'Python programozási alapok',
+    short: 'Python',
+    main: 'python-notes.md',
+    extras: { file: 'python-appendices.md', prefix: 'appendix', part: 'Kiegészítők' },
+    pdfPages: 165,
+    color: '#F5C83A', onColor: '#15202B', accent: '#7A5C00', accentDark: '#F5C83A',
+    summary: 'Teljesen kezdőknek. A fájlokkal és mappákkal indul, és az ágazati alapvizsga feladatsoraival zár.',
+    needs: 'Visual Studio Code és Python 3.13.',
+  },
+  {
+    slug: 'csharp-console',
+    repo: 'CSharpConsole2026',
+    title: 'C# konzolos programozás',
+    short: 'C# konzolos programozás',
+    main: 'csharp-console-notes.md',
+    extras: { file: 'csharp-console-extras.md', prefix: 'extra', part: 'Kiegészítő füzet' },
+    pdfPages: 528,
+    color: '#2A3E9E', onColor: '#FFFFFF', accent: '#2A3E9E', accentDark: '#A9BBFF',
+    summary: 'Az első programtól az objektumokon és a LINQ-lekérdezéseken át a szakmai vizsga konzolos feladatáig.',
+    needs: 'Visual Studio 2026 és .NET 10.',
+    route: ['01', '02', '03', '04', '05', '06', '08', '09', '12', '13', '14', '16', '17', '29'],
+    routeText: 'A rövid út 14 fejezet. Ezekre épülnek a 29. fejezet vizsgaszintű feladatsorai; a többi elmélyít, és a szakma további részeire készít fel.',
+  },
+  {
+    slug: 'windows-forms',
+    repo: 'WinFormsTaskCollection2026',
+    title: 'Windows Forms feladatgyűjtemény',
+    short: 'Windows Forms',
+    main: 'task_collection.md',
+    pdfPages: 51,
+    color: '#9CCDE8', onColor: '#15202B', accent: '#1F5F82', accentDark: '#9CCDE8',
+    summary: 'Ablakos programok C#-ban: gombok, listák, adatfájlok, átméretezhető ablak. A konzolos alapokra épít.',
+    needs: 'Visual Studio 2026 és .NET 10.',
+  },
+  {
+    slug: 'maui',
+    repo: 'DotNetMaui2026',
+    title: '.NET MAUI: WinFormsból mobilra',
+    short: '.NET MAUI',
+    main: 'maui-notes.md',
+    pdfPages: 157,
+    color: '#6C3AA8', onColor: '#FFFFFF', accent: '#6C3AA8', accentDark: '#CDB2F0',
+    summary: 'Mobilalkalmazás C#-ban azoknak, akik a Windows Forms alapjait már ismerik. Ugyanaz a kód Androidon és Windowson.',
+    needs: 'Visual Studio 2026 a .NET MAUI munkacsomaggal, .NET 10 és egy Android-emulátor.',
+  },
+  {
+    slug: 'aspnet-web-api',
+    repo: 'AspNetCoreWebApi2026',
+    title: 'ASP.NET Core Web API',
+    short: 'ASP.NET Core Web API',
+    main: 'aspnet-notes.md',
+    extras: { file: 'aspnet-appendices.md', prefix: 'appendix', part: 'Kiegészítők' },
+    pdfPages: 161,
+    color: '#0B6E5B', onColor: '#FFFFFF', accent: '#0B6E5B', accentDark: '#7FD6C2',
+    summary: 'REST API az első végponttól az adatbázisig, a kliensekig és a teljes vizsgafeladatsorokig.',
+    needs: 'Visual Studio 2026 az ASP.NET munkacsomaggal és .NET 10.',
+  },
+  {
+    slug: 'aspnet-mvc',
+    repo: 'AspNetCoreMvc2026',
+    title: 'ASP.NET Core MVC',
+    short: 'ASP.NET Core MVC',
+    main: 'aspnet-mvc-notes.md',
+    pdfPages: 113,
+    color: '#B02A4C', onColor: '#FFFFFF', accent: '#B02A4C', accentDark: '#F5A3B7',
+    summary: 'Teljes webalkalmazás egy kézművesháznak: oldalak, adatbázis, űrlapok, bejelentkezés, tesztek, közzététel.',
+    needs: 'Visual Studio 2026 az ASP.NET munkacsomaggal, .NET 10 és a vele települő LocalDB.',
+  },
+  {
+    slug: 'unity-2d',
+    repo: 'Unity2DGameDev2026',
+    title: 'Unity 2D játékfejlesztés',
+    short: 'Unity 2D',
+    main: 'unity-notes.md',
+    pdfPages: 245,
+    color: '#1D2733', onColor: '#FFFFFF', accent: '#34506B', accentDark: '#B4C9DC',
+    summary: 'Egy platformjáték felépítése az első sprite-tól: mozgás, harc, ellenségek, hang, pályaépítés.',
+    needs: 'Unity 6.7 LTS és Visual Studio 2026.',
+  },
+  {
+    slug: 'git-github',
+    repo: 'GitHubGuide2026',
+    title: 'Git és GitHub lépésről lépésre',
+    short: 'Git és GitHub',
+    main: 'github-guide.md',
+    pdfPages: 73,
+    color: '#F08A24', onColor: '#15202B', accent: '#9A4B00', accentDark: '#FFB870',
+    summary: 'Képernyőképes útmutató a fiók létrehozásától a beadott repóig és a csoportmunkáig, VS Code-hoz és Visual Studióhoz.',
+    needs: 'Visual Studio Code vagy Visual Studio 2026, és Git.',
+  },
+];
+
+// A főoldal ajánlója.
+export const startingPoints = [
+  { title: 'Még sosem programoztam', notes: ['python'] },
+  { title: 'Programoztam már, de C#-ban nem', notes: ['csharp-console'] },
+  { title: 'A C# alapjai megvannak', notes: ['windows-forms', 'maui', 'aspnet-web-api', 'aspnet-mvc', 'unity-2d'] },
+  { title: 'Bármikor jól jön', notes: ['git-github'] },
+];
+
+// Tanulási utak. Egy lépés vagy jegyzet (note), vagy olyan téma, amelyhez itt még nincs jegyzet (missing).
+// chapters: csak a megadott fejezetek kellenek hozzá; nélküle a teljes jegyzet. optional: kihagyható lépés.
+export const paths = [
+  {
+    slug: 'dotnet',
+    title: '.NET-programozó',
+    goal: 'Asztali és mobilalkalmazást írsz C#-ban, tiszta kóddal, tesztelhetően.',
+    steps: [
+      { note: 'csharp-console', text: 'Az alapoktól a tesztelhető kódig. Az első kilenc fejezet után már elkezdheted mellette a Windows Formsot is.' },
+      { note: 'windows-forms', text: 'Ablak, gombok, események: a program már nem fentről lefelé fut, hanem a felhasználóra vár.' },
+      { note: 'maui', text: 'Ugyanaz a tudás telefonon: több képernyő, adatkötés, adatok az internetről.' },
+    ],
+  },
+  {
+    slug: 'aspnet',
+    title: 'ASP.NET-fullstack',
+    goal: 'Teljes webalkalmazást építesz: adatbázis, szerver és felület.',
+    steps: [
+      { note: 'csharp-console', chapters: ['01', '02', '03', '04', '05', '06', '08', '09', '10', '12', '13', '14', '16', '21', '24'], text: 'Osztályok, listák, LINQ, kivételek, interfész: ezekre épül a szerveroldali kód.' },
+      { missing: 'HTML, CSS, JavaScript és SQL', text: 'A webes jegyzetek ezeket ismertnek veszik.' },
+      { note: 'aspnet-web-api', text: 'REST API adatbázissal és tesztekkel. A technikusi vizsga backend-feladata is ilyen.' },
+      { note: 'aspnet-mvc', text: 'Kész oldalakat küldő szerver: űrlapok, bejelentkezés, jogosultság, közzététel.' },
+      { missing: 'Frontend-keretrendszer', text: 'A böngészőben futó felület a Web API fölé.' },
+    ],
+  },
+  {
+    slug: 'game-dev',
+    title: 'Játékfejlesztő',
+    goal: 'Saját 2D platformjátékot készítesz Unityben.',
+    steps: [
+      { note: 'csharp-console', chapters: ['01', '02', '03', '04', '05', '08'], text: 'Típusok, ciklusok, metódusok, osztályok: ennyi C# kell az első scriptekhez.' },
+      { note: 'unity-2d', text: 'Egyetlen játék épül végig: mozgás, harc, ellenségek, hang, pálya.' },
+      { note: 'csharp-console', chapters: ['18', '19', '21', '22', '23', '24'], optional: true, text: 'Objektumorientált programozás: akkor jön jól, amikor a játékodban már sokféle ellenség és tárgy van.' },
+    ],
+  },
+];
+// Mindegyik út elé és mellé.
+export const pathBasics = [
+  { note: 'python', text: 'Ha még sosem programoztál, itt kezdd.' },
+  { note: 'git-github', text: 'Már az első programjaidat is érdemes feltölteni. A saját fejlesztőkörnyezeted fejezete elég.' },
+];
+
+// Félkész oldalak: a nyilvános változatból kimaradnak, a menüpontjuk szürke. Ha egy elkészült, vedd ki innen.
+export const unfinishedPages = ['about', 'cv', 'credits', 'faq', 'blog', 'paths'];

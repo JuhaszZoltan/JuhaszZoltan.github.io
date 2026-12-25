@@ -1,0 +1,17 @@
+---
+import Base from '../../layouts/Base.astro';
+import { posts } from '../../lib/blog.js';
+import { formatDate } from '../../lib/notes.mjs';
+
+export const getStaticPaths = () => posts.map((post) => ({ params: { post: post.slug }, props: { post } }));
+const { post } = Astro.props;
+const { Content } = post;
+---
+<Base title={post.title} description={post.summary} current="blog">
+<main class="wrap sheet" data-pagefind-body data-pagefind-meta="note:Blog">
+  <h1>{post.title}</h1>
+  <p class="date"><time datetime={post.date}>{formatDate(post.date)}</time></p>
+  <div class="text lead"><Content /></div>
+  <p><a href="/blog/">Minden bejegyzés</a></p>
+</main>
+</Base>

@@ -1,0 +1,6 @@
+---
+// Verziószám a jegyzet címe mellett. Az 1.0 óta teljes jegyzeteké kitöltött, a készülőké csak keretes.
+const { version } = Astro.props;
+const complete = parseInt(version.replace(/^v/, ''), 10) >= 1;
+---
+<span class:list={['version', { complete }]} title={complete ? 'Teljes jegyzet' : 'Készülő jegyzet, még bővül'}>{version}</span>

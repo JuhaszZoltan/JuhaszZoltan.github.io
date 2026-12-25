@@ -1,0 +1,16 @@
+---
+import Base from '../layouts/Base.astro';
+import { formatDate, releases, renderText } from '../lib/notes.mjs';
+---
+<Base title="Frissítések" description="A jegyzetek kiadásai időrendben, a változások listájával." current="updates">
+<main class="wrap sheet">
+  <h1>Frissítések</h1>
+  <p class="lead">Az oldal mindig a jegyzetek legutóbb kiadott változatát mutatja. Egy sorra kattintva látod, mi változott.</p>
+  {releases.map((r) => (
+    <details class="release">
+      <summary><time datetime={r.date}>{formatDate(r.date)}</time><b>{r.note.title} {r.version}</b></summary>
+      <div class="text"><Fragment set:html={renderText(r.note, r.body)} /><p><a href={r.url}>A kiadás oldala a GitHubon</a></p></div>
+    </details>
+  ))}
+</main>
+</Base>

@@ -1,0 +1,17 @@
+---
+import Base from '../layouts/Base.astro';
+import { posts } from '../lib/blog.js';
+import { formatDate } from '../lib/notes.mjs';
+---
+<Base title="Blog" description="Juhász Zoltán gondolatai a szakképzésről és a programozás tanításáról." current="blog">
+<main class="wrap sheet">
+  <h1>Blog</h1>
+  <p class="lead"><mark>[helykitöltő]</mark> Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p>
+  <ul class="plain-list posts">
+    {posts.map((post) => (
+      <li><time datetime={post.date}>{formatDate(post.date)}{post.draft && ' (vázlat)'}</time><h2><a href={`/blog/${post.slug}/`}>{post.title}</a></h2><p>{post.summary}</p></li>
+    ))}
+  </ul>
+  {posts.length === 0 && <p>Még nincs bejegyzés.</p>}
+</main>
+</Base>

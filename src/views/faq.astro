@@ -1,0 +1,35 @@
+---
+import Base from '../layouts/Base.astro';
+import { compiledContent } from '../content/faq.md';
+
+// A faq.md minden ## címe egy kérdés, az alatta lévő szöveg a válasza.
+const [intro, ...parts] = (await compiledContent()).split(/(?=<h2[ >])/);
+const questions = parts.map((part) => {
+  const end = part.indexOf('</h2>') + 5;
+  return { title: part.slice(0, end), answer: part.slice(end) };
+});
+---
+<Base title="Gyakori kérdések" description="Miért ilyenek a jegyzetek: döntések, elvek, felhasználási feltételek." current="faq">
+<main class="wrap sheet" data-pagefind-body data-pagefind-meta="note:Gyakori kérdések">
+  <h1>Gyakori kérdések</h1>
+  <div class="text lead" set:html={intro} />
+  <div class="faq">
+    {/* Az azonos name miatt egyszerre csak egy válasz lehet nyitva. */}
+    {questions.map(({ title, answer }) => (
+      <details name="faq">
+        <summary set:html={title} />
+        <div class="text" set:html={answer} />
+      </details>
+    ))}
+  </div>
+</main>
+<script is:inline>
+  // Ha egy link vagy keresési találat egy kérdésre mutat, a válasza is nyíljon ki.
+  const openTarget = () => {
+    const question = document.getElementById(decodeURIComponent(location.hash.slice(1)))?.closest('details');
+    if (question) question.open = true;
+  };
+  addEventListener('hashchange', openTarget);
+  openTarget();
+</script>
+</Base>

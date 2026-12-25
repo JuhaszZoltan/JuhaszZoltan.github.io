@@ -1,0 +1,9 @@
+---
+// Link egy saját oldalra. Ha az oldal még félkész, a nyilvános változatban szürke, nem kattintható szöveg lesz belőle.
+import { isOpen, isUnfinished } from '../lib/unfinished.mjs';
+
+const { page, hash = '', current = false } = Astro.props;
+---
+{isOpen(page)
+  ? <a href={`/${page}/${hash}`} class={isUnfinished(page) ? 'soon' : undefined} aria-current={current ? 'page' : undefined}><slot /></a>
+  : <span class="soon" title="Hamarosan"><slot /></span>}

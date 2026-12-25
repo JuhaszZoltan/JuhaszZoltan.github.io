@@ -1,0 +1,16 @@
+---
+import Base from '../layouts/Base.astro';
+import { Content } from '../content/cv.md';
+import { notes } from '../lib/notes.mjs';
+---
+<Base title="Szakmai önéletrajz" description="Juhász Zoltán szoftverfejlesztő szakoktató szakmai önéletrajza." current="about">
+<main class="wrap sheet" data-pagefind-body data-pagefind-meta="note:Önéletrajz">
+  <h1>Szakmai önéletrajz</h1>
+  <div class="text lead cv">
+    <p><a href="/about/">Juhász Zoltán</a>, <a href="https://www.linkedin.com/in/juhaszzoltan/">LinkedIn</a>, <a href="https://github.com/JuhaszZoltan">GitHub</a>, <mark>[nyilvános e-mail-cím]</mark></p>
+    <Content />
+    <h2>Megjelent jegyzetek</h2>
+    <ul>{notes.toSorted((a, b) => b.pdfPages - a.pdfPages).map((n) => <li><a href={n.url}>{n.title}</a>, {n.pdfPages} oldal</li>)}</ul>
+  </div>
+</main>
+</Base>

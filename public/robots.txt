@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://juhaszzoltan.github.io/sitemap.xml

@@ -1,0 +1,174 @@
+// A letöltött jegyzetek (.notes) feldolgozása: fejezetek, szakaszok, oldalsorrend, kiadások.
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { github, notes as config } from '../../notes.config.mjs';
+import { inlineHtml, plainText, renderMarkdown } from './markdown.mjs';
+
+const SECTION_SLUGS = {
+  'Összefoglalás': 'summary',
+  'Mit ír ki?': 'reading',
+  'Mi a hiba?': 'find-the-bug',
+  'Mit ad vissza?': 'what-returns',
+  'Gyakorló feladatok': 'practice',
+  'Ellenőrizd': 'checklist',
+  'Ellenőrző kérdések': 'questions',
+  'Próbáld ki': 'try-it',
+  'Ha valami nem megy': 'troubleshooting',
+  'Tétel, LINQ, SQL': 'linq-sql',
+};
+
+export function slugify(text) {
+  return text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+}
+
+const capitalize = (text) => text.charAt(0).toUpperCase() + text.slice(1);
+
+/** A szöveget a kódblokkon kívüli, adott szintű címsoroknál darabolja. */
+function splitByHeading(text, level) {
+  const mark = '#'.repeat(level) + ' ';
+  const parts = [{ title: null, lines: [] }];
+  let fence = null;
+  for (const line of text.split('\n')) {
+    const bare = line.replace(/^[> \t]+/, '');
+    const ticks = bare.match(/^`{3,}/)?.[0];
+    if (ticks && !fence) fence = ticks;
+    else if (ticks && bare.startsWith(fence) && /^`+\s*$/.test(bare)) fence = null;
+    if (!fence && !ticks && line.startsWith(mark)) parts.push({ title: line.slice(mark.length).trim(), lines: [] });
+    else parts.at(-1).lines.push(line);
+  }
+  return parts.map(({ title, lines }) => ({ title, body: lines.join('\n') }));
+}
+
+/** „03 – Cím”, „3. fejezet: Cím”, „A függelék – Cím”, „Függelék”, „Fogalomtár” */
+function parseChapterTitle(title) {
+  let m = title.match(/^(\d+) – (.+)$/) ?? title.match(/^(\d+)\. fejezet: (.+)$/);
+  if (m) return { number: m[1], slug: m[1].padStart(2, '0'), title: capitalize(m[2]) };
+  m = title.match(/^([A-Z])(?: függelék)? – (.+)$/);
+  if (m) return { number: m[1], slug: m[1].toLowerCase(), title: capitalize(m[2]) };
+  return { number: '', slug: { 'Függelék': 'appendix', 'Fogalomtár': 'glossary' }[title] ?? slugify(title), title };
+}
+
+function parseSectionTitle(title) {
+  let m = title.match(/^(?:\d+|[A-Z])\.(\d+)\.? (.+)$/);
+  if (m) return { number: title.slice(0, title.indexOf(' ')).replace(/\.$/, ''), slug: m[1], title: m[2] };
+  m = title.match(/^([A-Z])\. (.+)$/);
+  if (m) return { number: m[1], slug: m[1].toLowerCase(), title: m[2] };
+  const slug = SECTION_SLUGS[title] ?? (title.startsWith('Kapott program') ? 'given-program' : slugify(title));
+  return { number: '', slug, title };
+}
+
+const heading = (x) => ({
+  ...x,
+  titleHtml: inlineHtml(x.title),
+  titleText: plainText(x.title),
+  label: x.number ? `${x.number}${/^[A-Z]$/.test(x.number) ? ' –' : ''} ${plainText(x.title)}` : plainText(x.title),
+});
+
+/** A tartalomjegyzék „Rész” oszlopa: fejezetszám → rész neve. */
+function readParts(intro) {
+  const parts = {};
+  let current = '', inside = false;
+  for (const line of intro.split('\n')) {
+    const cells = line.startsWith('|') ? line.split('|').slice(1, -1).map((c) => c.trim()) : null;
+    if (!cells) { inside = false; continue; }
+    if (cells[0] === 'Rész') { inside = true; continue; }
+    if (!inside || /^-+$/.test(cells[0])) continue;
+    current = cells[0] || current;
+    if (/^\d+$/.test(cells[1])) parts[Number(cells[1])] = current;
+  }
+  return parts;
+}
+
+function readChapters(file, slugPrefix = '') {
+  const [, cover, ...chapters] = splitByHeading(readFileSync(file, 'utf8').replaceAll('\r\n', '\n'), 1);
+  const intro = cover.body.replace(/<!-- pdf-cover-begin -->[\s\S]*?<!-- pdf-cover-end -->/, '');
+  const credits = cover.body.match(/<div class="credits">\n([\s\S]*?)<\/div>/)?.[1] ?? '';
+  return {
+    intro, credits,
+    chapters: chapters.map(({ title, body }) => {
+      const head = parseChapterTitle(title);
+      const [lead, ...sections] = splitByHeading(body, 2);
+      const used = new Set();
+      return {
+        ...heading({ ...head, slug: slugPrefix ? `${slugPrefix}-${head.slug}` : head.slug }),
+        body: lead.body,
+        sections: sections.map((s) => {
+          const parsed = heading(parseSectionTitle(s.title));
+          for (let n = 2, base = parsed.slug; used.has(parsed.slug); n++) parsed.slug = `${base}-${n}`;
+          used.add(parsed.slug);
+          return { ...parsed, body: s.body };
+        }),
+      };
+    }),
+  };
+}
+
+function readReleases(file, note) {
+  return splitByHeading(readFileSync(file, 'utf8').replaceAll('\r\n', '\n'), 2)
+    .map(({ title, body }) => ({ m: title?.match(/^\[([\d.]+)\] – (\d{4}-\d{2}-\d{2})/), body }))
+    .filter(({ m }) => m)
+    .map(({ m, body }) => ({
+      note, version: m[1], date: m[2],
+      body: body.replace(/^\[[^\]]+\]: http.*$/gm, ''),
+      url: `${github}/${note.repo}/releases/tag/v${m[1]}`,
+    }));
+}
+
+function loadNote(settings, info) {
+  const dir = join('.notes', settings.repo);
+  const note = { ...settings, tag: info.tag, images: info.images, version: info.tag.slice(1) };
+  note.url = `/notes/${note.slug}/`;
+  note.repoUrl = `${github}/${note.repo}`;
+  note.pdfUrl = `${note.repoUrl}/releases/latest`;
+  const main = readChapters(join(dir, note.main));
+  const partOf = readParts(main.intro);
+  note.credits = main.credits;
+
+  const intro = { ...heading({ number: '', slug: 'intro', title: 'A jegyzetről' }), body: '', sections: [], bodies: main.intro, kind: 'intro' };
+  note.chapters = main.chapters.map((c) => ({ ...c, part: partOf[Number(c.number)] ?? '' }));
+  // Rész nélküli fejezet (függelék, fogalomtár) egy részekre osztott jegyzetben külön csoportba kerül.
+  if (Object.keys(partOf).length) for (const c of note.chapters) c.part ||= 'A jegyzet végén';
+  if (note.extras) {
+    const extra = readChapters(join(dir, note.extras.file), note.extras.prefix);
+    const lead = { ...heading({ number: '', slug: 'extras', title: 'A kiegészítőkről' }), body: '', sections: [], bodies: extra.intro, kind: 'intro' };
+    note.chapters.push(...[lead, ...extra.chapters].map((c) => ({ ...c, part: note.extras.part })));
+  }
+  note.intro = intro;
+  note.releases = readReleases(join(dir, 'CHANGELOG.md'), note);
+  note.date = note.releases.find((r) => r.version === note.version)?.date ?? note.releases[0].date;
+
+  // Oldalak olvasási sorrendben, az előző és a következő oldallal.
+  note.pages = [];
+  for (const chapter of [intro, ...note.chapters]) {
+    chapter.url = `${note.url}${chapter.slug}/`;
+    note.pages.push({ note, chapter, section: null, url: chapter.url, label: chapter.kind ? chapter.titleText : chapterLabel(chapter), body: chapter.bodies ?? chapter.body });
+    for (const section of chapter.sections) {
+      section.url = `${chapter.url}${section.slug}/`;
+      note.pages.push({ note, chapter, section, url: section.url, label: section.label, body: section.body });
+    }
+  }
+  note.pages.forEach((page, i) => { page.prev = note.pages[i - 1]; page.next = note.pages[i + 1]; });
+  return note;
+}
+
+export const chapterLabel = (c) => (/^\d+$/.test(c.number) ? `${Number(c.number)}. ${c.titleText}` : c.label);
+
+const infoFile = join('.notes', 'info.json');
+if (!existsSync(infoFile)) throw new Error('Nincsenek letöltött jegyzetek. Előbb: npm run prepare-notes');
+const info = JSON.parse(readFileSync(infoFile, 'utf8'));
+
+export const notes = config.map((settings) => loadNote(settings, info[settings.slug]));
+export const releases = notes.flatMap((n) => n.releases).sort((a, b) => b.date.localeCompare(a.date));
+
+const internal = Object.fromEntries(notes.map((n) => [n.repoUrl, n.url]));
+
+/** Az oldal HTML-je. Az intró h2-kkel kezdődik, a többi oldal h3-mal, ezért ott a címsorok egy szinttel feljebb kerülnek. */
+export const renderPage = (page) => renderMarkdown(page.body, {
+  images: page.note.images, internal, title: page.label, shift: page.chapter.kind === 'intro' ? 0 : 1,
+});
+export const renderText = (note, text) => renderMarkdown(text, { images: note.images, internal, title: note.title, shift: 0 });
+
+export function formatDate(iso) {
+  return new Intl.DateTimeFormat('hu-HU', { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(iso));
+}

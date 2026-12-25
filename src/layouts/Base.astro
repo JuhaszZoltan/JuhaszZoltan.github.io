@@ -1,0 +1,87 @@
+---
+import '../styles/site.css';
+import PageLink from '../components/PageLink.astro';
+import { notes } from '../lib/notes.mjs';
+
+const { title, description, note = null, reader = null, current = '', paper = false } = Astro.props;
+const MENU = [['updates', 'Frissítések'], ['faq', 'GYIK'], ['blog', 'Blog'], ['about', 'Bemutatkozás']];
+const fullTitle = title === 'Juhász Zoltán' ? 'Juhász Zoltán: programozásjegyzetek' : `${title} · Juhász Zoltán`;
+const style = note && `--note:${note.color};--on-note:${note.onColor};--accent:${note.accent};--accent-dark:${note.accentDark}`;
+---
+<!doctype html>
+<html lang="hu" style={style}>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{fullTitle}</title>
+<meta name="description" content={description}>
+<link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)}>
+<meta property="og:title" content={fullTitle}>
+<meta property="og:description" content={description}>
+<meta property="og:type" content="website">
+<meta property="og:locale" content="hu_HU">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<script is:inline>
+(() => {
+  let theme, nav;
+  try { theme = localStorage.getItem('theme'); nav = localStorage.getItem('nav'); } catch { /* privát mód */ }
+  const root = document.documentElement;
+  root.dataset.theme = theme ?? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  if (nav === 'closed') root.classList.add('nav-closed');
+})();
+</script>
+</head>
+<body class={paper ? 'paper' : undefined}>
+<a class="skip" href="#content">Ugrás a tartalomra</a>
+<header class:list={['top', note && 'colored', reader && 'reader']}>
+  <div class="wrap">
+    {reader ? (
+      <div class="crumbs"><a class="name" href="/">Juhász Zoltán</a><a href={note.url}>{note.title}</a></div>
+      <div class="tools">
+        <button type="button" data-nav-button aria-expanded="true">Tartalom</button>
+        <button type="button" data-search-button>Keresés</button>
+        <button type="button" data-theme-button>Sötét</button>
+      </div>
+    ) : (
+      <a class="name" href="/">Juhász Zoltán</a>
+      <nav aria-label="Főmenü">
+        <a href="/#notes">Jegyzetek</a>
+        {MENU.map(([key, text]) => <PageLink page={key} current={current === key}>{text}</PageLink>)}
+        <div class="tools">
+          <button type="button" data-search-button>Keresés</button>
+          <button type="button" data-theme-button>Sötét</button>
+        </div>
+      </nav>
+    )}
+  </div>
+</header>
+<div id="content"><slot /></div>
+<footer class="foot">
+  <div class="wrap">
+    <p>A jegyzetek szabadon használhatók és továbbadhatók a forrás megjelölésével, nem kereskedelmi célra, azonos feltételekkel: <span class="nowrap"><a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.hu">CC BY-NC-SA 4.0</a>.</span></p>
+    <div>
+      <a href="https://github.com/JuhaszZoltan">GitHub</a>
+      <a href="https://www.linkedin.com/in/juhaszzoltan/">LinkedIn</a>
+      <PageLink page="credits">Köszönetnyilvánítás</PageLink>
+      <PageLink page="about" hash="#support">Támogatás</PageLink>
+    </div>
+  </div>
+</footer>
+<dialog class="search" aria-label="Keresés a jegyzetekben" data-engine="/pagefind/pagefind.js">
+  <form>
+    <input type="search" aria-label="Keresett szó" placeholder="Mit keresel?" autocomplete="off">
+    <select aria-label="Melyik jegyzetben?">
+      <option value="">Minden jegyzet</option>
+      {notes.map((n) => <option value={n.short} selected={n.slug === note?.slug}>{n.short}</option>)}
+    </select>
+    <button type="button" data-close>Bezárás</button>
+  </form>
+  <p class="status" role="status"></p>
+  <ul class="plain-list"></ul>
+</dialog>
+<script>
+import { init } from '../lib/site.js';
+init();
+</script>
+</body>
+</html>

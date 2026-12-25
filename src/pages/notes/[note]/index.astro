@@ -1,0 +1,49 @@
+---
+import Base from '../../../layouts/Base.astro';
+import { formatDate, notes, renderText } from '../../../lib/notes.mjs';
+
+export const getStaticPaths = () => notes.map((note) => ({ params: { note: note.slug }, props: { note } }));
+const { note } = Astro.props;
+const groups = [];
+for (const chapter of note.chapters) {
+  if (groups.at(-1)?.name !== chapter.part) groups.push({ name: chapter.part, chapters: [] });
+  groups.at(-1).chapters.push(chapter);
+}
+const extra = (list) => (note.route && !list.some((c) => note.route.includes(c.slug)) ? '' : undefined);
+---
+<Base title={note.title} description={note.summary} note={note} paper>
+<div class="masthead">
+  <div class="wrap">
+    <h1>{note.title}</h1>
+    <p>{note.summary}</p>
+    <div class="buttons">
+      <a class="button first" href={note.chapters[0].url}>Kezdem az elején</a>
+      <a class="button" href={note.pdfUrl}>PDF, {note.pdfPages} oldal</a>
+    </div>
+  </div>
+</div>
+<main class="wrap contents">
+  <div>
+    <div class="bar">
+      <h2>Fejezetek</h2>
+      {note.route && <button type="button" data-route-button aria-pressed="false">Csak a rövid út</button>}
+    </div>
+    {groups.map((group) => (
+      <section class="part" data-extra={extra(group.chapters)}>
+        {group.name && <h3>{group.name}</h3>}
+        <ol class="plain-list rows">
+          {group.chapters.map((c) => <li data-extra={extra([c])}><a href={c.url}><span class="no">{c.number}</span><span set:html={c.titleHtml} /></a></li>)}
+        </ol>
+      </section>
+    ))}
+  </div>
+  <aside>
+    <section><h2>Mielőtt nekikezdesz</h2><p><a href={note.intro.url}>A jegyzetről</a>: célok, felépítés, jelölések, és hogyan használd.</p></section>
+    {note.route && <section><h2>Ha kevés az idő</h2><p>{note.routeText}</p></section>}
+    <section><h2>Mi kell hozzá?</h2><p>{note.needs}</p></section>
+    <section><h2>Letöltés</h2><p>A <a href={note.pdfUrl}>kiadás oldalán</a> a PDF mellett ott vannak a feladatok fájljai is, ha a jegyzethez tartoznak ilyenek.</p></section>
+    <section><h2>Változat</h2><p>{note.version}, {formatDate(note.date)} <a href="/updates/">Mi változott?</a></p><p>Hibát találtál? <a href={`${note.repoUrl}/issues`}>Jelezd a GitHubon</a>.</p></section>
+    <section><h2>Szerző, licenc</h2><Fragment set:html={renderText(note, note.credits)} /></section>
+  </aside>
+</main>
+</Base>

@@ -1,0 +1,54 @@
+---
+import Base from '../../../layouts/Base.astro';
+import { chapterLabel, notes, renderPage } from '../../../lib/notes.mjs';
+
+export const getStaticPaths = () => notes.flatMap((note) => note.pages.map((page) => ({
+  params: { note: note.slug, path: page.url.slice(note.url.length, -1) },
+  props: { page },
+})));
+const { page } = Astro.props;
+const { note, chapter, section } = page;
+const all = [note.intro, ...note.chapters];
+const at = all.indexOf(chapter);
+const name = (c) => (c.kind ? c.titleText : chapterLabel(c));
+const pageTitle = section ? section.label : name(chapter);
+const heading = section ?? chapter;
+const number = heading.number && pageTitle.slice(0, pageTitle.length - heading.titleText.length);
+const issue = `${note.repoUrl}/issues/new?title=${encodeURIComponent(`${chapter.kind || !section || section.number ? '' : `${name(chapter)}: `}${pageTitle}: `)}`;
+---
+<Base title={`${pageTitle} · ${note.title}`} description={section ? `${note.title}, ${name(chapter)}: ${pageTitle}.` : `${note.title}: ${pageTitle}.`} note={note} reader paper>
+<div class="reading">
+  <nav class="side" aria-label="A fejezet tartalma"><div>
+    <a class="chapter" href={chapter.url} aria-current={section ? undefined : 'page'}>{name(chapter)}</a>
+    <ol class="plain-list">
+      {chapter.sections.map((s) => (
+        <li><a href={s.url} aria-current={s === section ? 'page' : undefined}>{s.number && <span class="no">{s.number}</span>}<span set:html={s.titleHtml} /></a></li>
+      ))}
+    </ol>
+    <div class="around">
+      {at > 0 && <a href={all[at - 1].url}>Előző fejezet: {name(all[at - 1])}</a>}
+      {at < all.length - 1 && <a href={all[at + 1].url}>Következő fejezet: {name(all[at + 1])}</a>}
+      <a href={note.url}>Az összes fejezet</a>
+    </div>
+  </div></nav>
+  <main>
+    <article class="article" data-pagefind-body data-note={note.short} data-pagefind-filter="note[data-note]" data-pagefind-meta="note[data-note]">
+      <h1 data-pagefind-weight="4">{number}<Fragment set:html={heading.titleHtml} /></h1>
+      <div class="text" set:html={renderPage(page)} />
+      {!section && chapter.sections.length > 0 && (
+        <h2 class="parts-title" data-pagefind-ignore>A fejezet részei</h2>
+        <ol class="plain-list rows" data-pagefind-ignore>
+          {chapter.sections.map((s) => <li><a href={s.url}><span class="no">{s.number}</span><span set:html={s.titleHtml} /></a></li>)}
+        </ol>
+      )}
+    </article>
+    <div class="article">
+      <nav class="pager" aria-label="Lapozás">
+        {page.prev && <a href={page.prev.url}>Előző: {page.prev.label}</a>}
+        {page.next && <a class="next" href={page.next.url}>Következő: {page.next.label}</a>}
+      </nav>
+      <p class="report">Hibát találtál ezen az oldalon? <a href={issue}>Jelezd a GitHubon</a>.</p>
+    </div>
+  </main>
+</div>
+</Base>

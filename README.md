@@ -1,2 +1,35 @@
-# JuhaszZoltan.github.io
-GitHub Pages
+# juhaszzoltan.github.io
+
+A programozás jegyzeteim weboldala. A jegyzetek szövege nem itt van: az építés minden jegyzet saját repójából a legutóbbi kiadott címkét (`vX.Y`) tölti le, és abból készít oldalakat.
+
+## Használat
+
+Node.js 22 kell hozzá.
+
+```sh
+npm ci
+npm run prepare-notes   # a jegyzetek letöltése, a képek tömörítése
+npm run dev             # helyi előnézet (keresés nélkül)
+npm run build           # a kész oldal a dist mappában, kereshetően
+npm run check           # belső linkek, képek, címsorok, helykitöltők
+```
+
+A félkész oldalak listája a `notes.config.mjs` végén áll (`unfinishedPages`). Ezek és a `draft: true` jelölésű blogbejegyzések csak `SHOW_DRAFTS=1` környezeti változóval készülnek el, a nyilvános oldalon a menüpontjuk szürke.
+
+## Közzététel
+
+A `.github/workflows/publish.yml` minden push után és naponta egyszer újraépíti és közzéteszi az oldalt, így a jegyzetek új kiadása magától megjelenik. Azonnali frissítés: **Actions > Oldal közzététele > Run workflow**. Ha az ellenőrzés hibát vagy helykitöltőt talál, a régi változat marad kint.
+
+## Mi hol van?
+
+| Mit szeretnél? | Hol? |
+|---|---|
+| jegyzetet felvenni, színt, leírást, rövid utat módosítani | `notes.config.mjs` |
+| bemutatkozást, önéletrajzot, gyakori kérdéseket írni | `src/content/*.md` |
+| blogbejegyzést írni | `src/content/blog/<cim-angolul>.md` |
+| a kinézeten változtatni | `src/styles/site.css` |
+| a jegyzetek Markdownjának feldolgozása | `src/lib/markdown.mjs`, `src/lib/notes.mjs` |
+
+## Licenc
+
+A jegyzetek és az oldal szövege: [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.hu).

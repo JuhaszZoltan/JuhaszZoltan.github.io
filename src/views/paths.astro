@@ -1,0 +1,31 @@
+---
+import Base from '../layouts/Base.astro';
+import { basics, paths } from '../lib/paths.mjs';
+---
+<Base title="Tanulási utak" description="Milyen sorrendben érdemes végigmenni a jegyzeteken, ha .NET-programozó, webfejlesztő vagy játékfejlesztő lennél." current="paths">
+<main class="wrap sheet">
+  <h1>Tanulási utak</h1>
+  <p class="lead">Ha már tudod, mi szeretnél lenni, itt látod, melyik jegyzetet milyen sorrendben vedd elő. <mark>[vázlat]</mark></p>
+  <section class="basics">
+    <h2>Bármelyik úthoz</h2>
+    <ul class="plain-list">{basics.map((s) => <li><a href={s.note.url}>{s.note.title}</a>: {s.text}</li>)}</ul>
+  </section>
+  {paths.map((path) => (
+    <section class="path" id={path.slug}>
+      <div><h2>{path.title}</h2><p>{path.goal}</p></div>
+      <ol class="plain-list steps">
+        {path.steps.map((s) => (s.missing ? (
+          <li class="missing"><h3>{s.missing}</h3><p>{s.text} Itt még nincs hozzá jegyzet.</p></li>
+        ) : (
+          <li style={`--note:${s.note.color};--on-note:${s.note.onColor}`}>
+            <h3><a href={s.note.url}>{s.note.title}</a></h3>
+            <p class="scope">{s.optional && 'ráadás: '}{s.scope}</p>
+            <p>{s.text}</p>
+            {s.chapters && <details><summary>Fejezetek</summary><ul>{s.chapters.map((c) => <li><a href={c.url}>{Number(c.number)}. {c.titleText}</a></li>)}</ul></details>}
+          </li>
+        )))}
+      </ol>
+    </section>
+  ))}
+</main>
+</Base>

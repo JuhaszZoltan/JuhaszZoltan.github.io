@@ -1,0 +1,75 @@
+---
+import PageLink from '../components/PageLink.astro';
+import Version from '../components/Version.astro';
+import Base from '../layouts/Base.astro';
+import { formatDate, notes, releases } from '../lib/notes.mjs';
+import { paths } from '../lib/paths.mjs';
+import { stackBooks } from '../lib/shelf.mjs';
+import { isOpen } from '../lib/unfinished.mjs';
+import { startingPoints } from '../../notes.config.mjs';
+
+const NUMBERS = ['Nulla', 'Egy', 'Két', 'Három', 'Négy', 'Öt', 'Hat', 'Hét', 'Nyolc', 'Kilenc', 'Tíz', 'Tizenegy', 'Tizenkét'];
+const shelf = stackBooks(notes);
+const latest = notes.map((n) => n.releases[0]).sort((a, b) => b.date.localeCompare(a.date)).slice(0, 5);
+---
+<Base title="Juhász Zoltán" description="Ingyenes programozásjegyzetek C#-ról, Pythonról, webről, mobilról és játékfejlesztésről.">
+<main>
+  <section class="wrap hero">
+    <div>
+      <h1>Programozás az első sortól a technikusi vizsgáig</h1>
+      <p>{NUMBERS[notes.length] ?? notes.length} ingyenes jegyzet C#-ról, Pythonról, webről, mobilról és játékfejlesztésről. Olvasd itt a böngészőben, vagy töltsd le PDF-ben.</p>
+      <p><a class="button" href="#notes">Melyikkel kezdjem?</a></p>
+    </div>
+    <nav class="shelf" aria-label="A jegyzetek polca">
+      {shelf.map(({ note, width, shift, height, font }) => (
+        <a href={note.url} style={`width:${width}%;margin-left:min(${shift}%, calc(100% - 218px));--h:${height}px;background:${note.color};color:${note.onColor}`}>
+          <b style={`font-size:${font}`}>{note.short}</b><span>{note.pdfPages} oldal</span>
+        </a>
+      ))}
+    </nav>
+  </section>
+  <section class="levels" id="notes">
+    <div class="wrap">
+      <h2>Hol tartasz most?</h2>
+      {startingPoints.map((point) => (
+        <section class="level">
+          <h3>{point.title}</h3>
+          <ul class="plain-list">
+            {point.notes.map((slug) => notes.find((n) => n.slug === slug)).map((note) => (
+              <li style={`--note:${note.color}`}>
+                <div><h4><a href={note.url}>{note.title}</a> <Version version={note.releases[0].version} /></h4><p>{note.summary}</p></div>
+                <div class="actions"><a href={note.url}>Olvasás</a><a href={note.pdfUrl}>PDF letöltése</a></div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+      {isOpen('paths') && <Fragment>
+      <h2 class="goals">Vagy van már célod? <mark>[vázlat]</mark></h2>
+      <ul class="plain-list path-links">
+        {paths.map((path) => (
+          <li><a href={`/paths/#${path.slug}`}>
+            <b>{path.title}</b><span>{path.goal}</span>
+            <i aria-hidden="true">{path.steps.map((s) => <em class={s.missing ? 'missing' : undefined} style={s.note && `background:${s.note.color}`} />)}</i>
+          </a></li>
+        ))}
+      </ul>
+      </Fragment>}
+    </div>
+  </section>
+  <section class="about-band">
+    <div class="wrap"><div class="text">
+      <h2>Juhász Zoltán vagyok, szoftverfejlesztő szakoktató</h2>
+      <p>2015 óta tanítok programozni, főleg C#-ot és .NET-et. Ezek a jegyzetek az óráimhoz készülnek, de bárki végigdolgozhatja őket.</p>
+      <PageLink page="about">Bővebben rólam</PageLink>
+    </div></div>
+  </section>
+  <section class="wrap news">
+    <h2>Friss kiadások</h2>
+    <ul class="plain-list">
+      {latest.map((r) => <li><time datetime={r.date}>{formatDate(r.date)}</time><a href={r.note.url}>{r.note.title} {r.version}</a></li>)}
+    </ul>
+    <p><a href="/updates/">Minden kiadás ({releases.length})</a></p>
+  </section>
+</main>
+</Base>
