@@ -1,0 +1,39 @@
+---
+import Base from '../../../layouts/Base.astro';
+import { notes, renderGdd, renderText } from '../../../lib/notes.mjs';
+
+export const getStaticPaths = () => notes.filter((note) => note.project).map((note) => ({ params: { note: note.slug }, props: { note } }));
+const { note } = Astro.props;
+const { project } = note;
+---
+<Base title={`${project.title}: Game Design Document · ${note.title}`} description={project.summary} note={note} reader paper>
+<div class="reading">
+  <nav class="side" aria-label="A dokumentum tartalma"><div>
+    <a class="chapter" href="#content">{project.title}: GDD</a>
+    <ol class="plain-list" lang="en">
+      {project.sections.map((s) => <li class={s.isPart ? 'group' : undefined}><a href={`#${s.slug}`}>{s.title}</a></li>)}
+    </ol>
+    <div class="around">
+      <a href={project.pdfUrl}>PDF-változat</a>
+      <a href={project.repoUrl}>A játék forráskódja</a>
+      <a href={note.url}>A jegyzet fejezetei</a>
+    </div>
+  </div></nav>
+  <main>
+    <article class="article gdd" lang="en" data-pagefind-body data-note={note.short} data-pagefind-filter="note[data-note]" data-pagefind-meta="note[data-note]">
+      <h1 data-pagefind-weight="4">{project.title}: Game Design Document</h1>
+      <div class="text">
+        <p>{project.summary}</p>
+        <img src={project.image.url} alt={project.image.alt} width={project.image.width} height={project.image.height}>
+        <Fragment set:html={renderText(note, project.credits)} />
+      </div>
+      {project.sections.map((s) => (
+        <section id={s.slug} class={s.isPart ? 'group' : undefined}>
+          <h2>{s.title}</h2>
+          <div class="text" set:html={renderGdd(project, s)} />
+        </section>
+      ))}
+    </article>
+  </main>
+</div>
+</Base>

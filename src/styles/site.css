@@ -302,3 +302,14 @@ span.soon { cursor: default; }
 .leaf + .leaf { max-width: 760px; margin-top: 56px; padding-top: 56px; border-top: 3px solid var(--ink); }
 .leaf:not(:last-child) .pager { display: none; }
 @media print { .leaf + .leaf { border: 0; margin: 0; } }
+
+/* Mintajáték és a tervdokumentuma */
+.masthead .button.waiting { border-style: dashed; font-weight: 500; opacity: .72; cursor: default; }
+.links li { margin-bottom: 6px; }
+.side .group a { font-weight: 700; }
+.gdd > section { margin-top: 56px; scroll-margin-top: 16px; }
+.gdd > section > h2 { font-size: 34px; margin-bottom: 20px; }
+.gdd > .group { border-top: 3px solid var(--ink); padding-top: 40px; }
+.gdd > .group > h2 { font-size: 42px; }
+.gdd .text > img { display: block; height: auto; margin-bottom: 24px; }
+.swatch { display: inline-block; width: 1em; height: 1em; border: 1px solid var(--line); border-radius: 3px; vertical-align: -.12em; }

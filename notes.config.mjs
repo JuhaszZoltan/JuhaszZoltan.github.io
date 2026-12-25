@@ -1,6 +1,7 @@
 // A weboldalon megjelenő jegyzetek. Új jegyzet: egy új elem ide, a többit az építés elvégzi.
 // pdfPages: a kiadott PDF oldalszáma (ettől függ a könyv vastagsága a főoldalon).
 // route: a "rövid út" fejezetei, ha a jegyzetnek van ilyenje.
+// project: a jegyzetben épülő mintajáték repója és tervdokumentuma. playUrl: ahol játszható; amíg üres, a link szürke.
 export const github = 'https://github.com/JuhaszZoltan';
 
 export const notes = [
@@ -98,6 +99,7 @@ export const notes = [
     color: '#1D2733', onColor: '#FFFFFF', accent: '#34506B', accentDark: '#B4C9DC',
     summary: 'Egy platformjáték felépítése az első sprite-tól a kiadásig: mozgás, harc, ellenségek, hang, pályák, menük, mentés.',
     needs: 'Unity 6.7 LTS és Visual Studio 2026.',
+    project: { title: 'Cinderwood', slug: 'cinderwood', repo: 'Unity2DCinderwood2026', gdd: 'docs/cinderwood-gdd.md', playUrl: '' },
   },
   {
     slug: 'git-github',

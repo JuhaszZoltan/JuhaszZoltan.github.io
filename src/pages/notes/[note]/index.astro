@@ -9,6 +9,7 @@ for (const chapter of note.chapters) {
   if (groups.at(-1)?.name !== chapter.part) groups.push({ name: chapter.part, chapters: [] });
   groups.at(-1).chapters.push(chapter);
 }
+const { project } = note;
 const extra = (list) => (note.route && !list.some((c) => note.route.includes(c.slug)) ? '' : undefined);
 ---
 <Base title={note.title} description={note.summary} note={note} paper>
@@ -19,6 +20,11 @@ const extra = (list) => (note.route && !list.some((c) => note.route.includes(c.s
     <div class="buttons">
       <a class="button first" href={note.chapters[0].url}>Kezdem az elején</a>
       <a class="button" href={note.pdfUrl}>PDF, {note.pdfPages} oldal</a>
+      {project && (project.playUrl
+        ? <a class="button" href={project.playUrl}>Játék</a>
+        : <span class="button waiting">Játék (hamarosan)</span>)}
+      {project && <a class="button" href={project.repoUrl}>Forráskód</a>}
+      {project && <a class="button" href={project.gddUrl}>GDD</a>}
     </div>
   </div>
 </div>
@@ -38,6 +44,16 @@ const extra = (list) => (note.route && !list.some((c) => note.route.includes(c.s
     ))}
   </div>
   <aside>
+    {project && (
+      <section>
+        <h2>A mintajáték: {project.title}</h2>
+        <ul class="plain-list links">
+          <li>{project.playUrl ? <a href={project.playUrl}>Játék a böngészőben</a> : <span class="soon">Játék a böngészőben (hamarosan)</span>}</li>
+          <li><a href={project.repoUrl}>Forráskód a GitHubon</a>, fejezetenként</li>
+          <li><a href={project.gddUrl}>A játék terve (GDD)</a>, angolul</li>
+        </ul>
+      </section>
+    )}
     <section><h2>Mielőtt nekikezdesz</h2><p><a href={note.intro.url}>A jegyzetről</a>: célok, felépítés, jelölések, és hogyan használd.</p></section>
     {note.route && <section><h2>Ha kevés az idő</h2><p>{note.routeText}</p></section>}
     <section><h2>Mi kell hozzá?</h2><p>{note.needs}</p></section>

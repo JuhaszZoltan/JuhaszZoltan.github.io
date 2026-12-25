@@ -1,6 +1,6 @@
 // A letöltött jegyzetek (.notes) feldolgozása: fejezetek, szakaszok, oldalsorrend, kiadások.
 import { existsSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { github, notes as config } from '../../notes.config.mjs';
 import { inlineHtml, plainText, renderMarkdown } from './markdown.mjs';
 
@@ -115,6 +115,23 @@ function readReleases(file, note) {
     }));
 }
 
+/** A mintajáték: a repója és a tervdokumentuma (GDD), szakaszokra bontva. */
+function loadProject(settings, noteUrl) {
+  const repoUrl = `${github}/${settings.repo}`;
+  const [, cover, ...sections] = splitByHeading(readFileSync(join('.notes', settings.repo, settings.gdd), 'utf8').replaceAll('\r\n', '\n'), 2)
+    .flatMap((part, i) => (i ? [part] : [null, part]));
+  const [, src, alt] = cover.body.match(/<img src="([^"]+)" alt="([^"]+)"/);
+  return {
+    ...settings, repoUrl, gddUrl: `${noteUrl}gdd/`,
+    pdfUrl: `${repoUrl}/blob/main/${settings.gdd.replace(/\.md$/, '.pdf')}`,
+    fileUrl: `${repoUrl}/blob/main/${dirname(settings.gdd)}/`,
+    image: { ...info[settings.slug].images[src], alt },
+    summary: cover.body.match(/<p class="gdd-cover-line">(.+?)<\/p>/)[1],
+    credits: cover.body.match(/<div class="credits">\n([\s\S]*?)<\/div>/)[1],
+    sections: sections.map(({ title, body }) => ({ title, body: body.replace(/\n---\s*$/, '\n'), slug: slugify(title), isPart: /^Part [IVX]+:/.test(title) })),
+  };
+}
+
 function loadNote(settings, info) {
   const dir = join('.notes', settings.repo);
   const note = { ...settings, tag: info.tag, images: info.images, version: info.tag.slice(1) };
@@ -136,6 +153,7 @@ function loadNote(settings, info) {
     note.chapters.push(...[lead, ...extra.chapters].map((c) => ({ ...c, part: note.extras.part })));
   }
   note.intro = intro;
+  if (settings.project) note.project = loadProject(settings.project, note.url);
   note.releases = readReleases(join(dir, 'CHANGELOG.md'), note);
   note.date = note.releases.find((r) => r.version === note.version)?.date ?? note.releases[0].date;
 
@@ -177,6 +195,12 @@ export const renderPage = (page) => renderMarkdown(page.body, {
   images: page.note.images, resolveLink: resolveLink(page.note), title: page.label, shift: page.chapter.kind === 'intro' ? 0 : 1,
 });
 export const renderText = (note, text) => renderMarkdown(text, { images: note.images, resolveLink: resolveLink(note), title: note.title, shift: 0 });
+
+// A dátum és a színminta a kódjával együtt marad egy sorban.
+const keepTogether = (text) => text.replace(/\b\d{4}-\d{2}-\d{2}\b/g, '<span class="nowrap">$&</span>').replace(/<span class="swatch"[^>]*><\/span> `[^`]+`/g, '<span class="nowrap">$&</span>');
+export const renderGdd = (project, section) => renderMarkdown(keepTogether(section.body), {
+  images: info[project.slug].images, resolveLink: (href) => (/^([a-z]+:|#)/i.test(href) ? href : project.fileUrl + href), title: section.title, shift: 0,
+});
 
 export function formatDate(iso) {
   return new Intl.DateTimeFormat('hu-HU', { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(iso));
