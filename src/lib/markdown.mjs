@@ -148,7 +148,7 @@ function boxKind(title) {
   return 'tip';
 }
 
-function rehypeNote({ images, internal, shift }) {
+function rehypeNote({ images, resolveLink, shift }) {
   return (tree) => {
     // A szakaszokat a jegyzetben elválasztó vonal zárja, itt a lapozó.
     while (tree.children.length && (isSpace(tree.children.at(-1)) || tree.children.at(-1).tagName === 'hr')) tree.children.pop();
@@ -158,8 +158,7 @@ function rehypeNote({ images, internal, shift }) {
       const m = node.tagName.match(/^h([1-6])$/);
       if (m) node.tagName = `h${Math.max(2, m[1] - shift)}`;
       if (node.tagName === 'a') {
-        const href = String(node.properties.href ?? '').replace(/\/$/, '');
-        if (internal[href]) node.properties.href = internal[href];
+        node.properties.href = resolveLink(String(node.properties.href ?? ''));
       }
       if (node.tagName !== 'img') return;
       const image = images[node.properties.src];
@@ -241,7 +240,7 @@ function rehypeNote({ images, internal, shift }) {
   };
 }
 
-export function renderMarkdown(source, { images, internal, title, shift }) {
+export function renderMarkdown(source, { images, resolveLink, title, shift }) {
   // A kész kódblokkok a nyers HTML újraelemzése (rehype-raw) után kerülnek vissza a helyükre.
   const blocks = [];
   const processor = unified()
@@ -256,7 +255,7 @@ export function renderMarkdown(source, { images, internal, title, shift }) {
       parent.children[index] = blocks[node.properties.dataBlock];
       return SKIP;
     }))
-    .use(rehypeNote, { images, internal, shift })
+    .use(rehypeNote, { images, resolveLink, shift })
     .use(rehypeStringify);
   return String(processor.processSync(preprocess(source, title)));
 }

@@ -296,3 +296,4 @@ span.soon { cursor: default; }
 .version { display: inline-block; margin-left: 6px; padding: 2px 8px; border: 1px solid var(--sub); border-radius: 4px; color: var(--sub); font: 600 15px/1.3 var(--body); vertical-align: 3px; white-space: nowrap; }
 .version.complete { border-color: #1D6B3C; background: #1D6B3C; color: #FFFFFF; }
 :root[data-theme="dark"] .version.complete { border-color: #8ADBA5; background: #8ADBA5; color: #10201A; }
+.top.colored .soon { color: inherit; opacity: .72; }

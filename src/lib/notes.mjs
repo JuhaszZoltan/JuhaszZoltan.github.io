@@ -44,7 +44,7 @@ function splitByHeading(text, level) {
 function parseChapterTitle(title) {
   let m = title.match(/^(\d+) – (.+)$/) ?? title.match(/^(\d+)\. fejezet: (.+)$/);
   if (m) return { number: m[1], slug: m[1].padStart(2, '0'), title: capitalize(m[2]) };
-  m = title.match(/^([A-Z])(?: függelék)? – (.+)$/);
+  m = title.match(/^([A-Z])(?:\.? függelék)? – (.+)$/);
   if (m) return { number: m[1], slug: m[1].toLowerCase(), title: capitalize(m[2]) };
   return { number: '', slug: { 'Függelék': 'appendix', 'Fogalomtár': 'glossary' }[title] ?? slugify(title), title };
 }
@@ -129,9 +129,10 @@ function loadNote(settings, info) {
   note.chapters = main.chapters.map((c) => ({ ...c, part: partOf[Number(c.number)] ?? '' }));
   // Rész nélküli fejezet (függelék, fogalomtár) egy részekre osztott jegyzetben külön csoportba kerül.
   if (Object.keys(partOf).length) for (const c of note.chapters) c.part ||= 'A jegyzet végén';
+  else if (note.part) for (const c of note.chapters) c.part = note.part;
   if (note.extras) {
     const extra = readChapters(join(dir, note.extras.file), note.extras.prefix);
-    const lead = { ...heading({ number: '', slug: 'extras', title: 'A kiegészítőkről' }), body: '', sections: [], bodies: extra.intro, kind: 'intro' };
+    const lead = { ...heading({ number: '', slug: 'extras', title: note.extras.lead ?? 'A kiegészítőkről' }), body: '', sections: [], bodies: extra.intro, kind: 'intro' };
     note.chapters.push(...[lead, ...extra.chapters].map((c) => ({ ...c, part: note.extras.part })));
   }
   note.intro = intro;
@@ -163,11 +164,19 @@ export const releases = notes.flatMap((n) => n.releases).sort((a, b) => b.date.l
 
 const internal = Object.fromEntries(notes.map((n) => [n.repoUrl, n.url]));
 
+/** A jegyzet linkjei a másik jegyzetre vagy részre az oldalon belül, a repó más fájljaira a GitHubra mutatnak. */
+const resolveLink = (note) => (href) => {
+  if (internal[href.replace(/\/$/, '')]) return internal[href.replace(/\/$/, '')];
+  if (href === note.main) return note.url;
+  if (href === note.extras?.file) return `${note.url}extras/`;
+  return /^([a-z]+:|[#/])/i.test(href) ? href : `${note.repoUrl}/blob/${note.tag}/${href}`;
+};
+
 /** Az oldal HTML-je. Az intró h2-kkel kezdődik, a többi oldal h3-mal, ezért ott a címsorok egy szinttel feljebb kerülnek. */
 export const renderPage = (page) => renderMarkdown(page.body, {
-  images: page.note.images, internal, title: page.label, shift: page.chapter.kind === 'intro' ? 0 : 1,
+  images: page.note.images, resolveLink: resolveLink(page.note), title: page.label, shift: page.chapter.kind === 'intro' ? 0 : 1,
 });
-export const renderText = (note, text) => renderMarkdown(text, { images: note.images, internal, title: note.title, shift: 0 });
+export const renderText = (note, text) => renderMarkdown(text, { images: note.images, resolveLink: resolveLink(note), title: note.title, shift: 0 });
 
 export function formatDate(iso) {
   return new Intl.DateTimeFormat('hu-HU', { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(iso));

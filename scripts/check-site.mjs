@@ -7,7 +7,7 @@ import { join, resolve } from 'node:path';
 const root = resolve('dist');
 const pages = readdirSync(root, { recursive: true }).filter((f) => f.endsWith('.html')).map((f) => f.replaceAll('\\', '/'));
 const html = new Map(pages.map((f) => [f, readFileSync(join(root, f), 'utf8')]));
-const problems = [], placeholders = [], external = new Set();
+const problems = pages.length ? [] : ['a dist mappa üres'], placeholders = [], external = new Set();
 let links = 0;
 
 for (const [file, source] of html) {

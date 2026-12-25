@@ -36,9 +36,20 @@ export const notes = [
     title: 'Windows Forms feladatgyűjtemény',
     short: 'Windows Forms',
     main: 'task_collection.md',
-    pdfPages: 51,
+    pdfPages: 97,
     color: '#9CCDE8', onColor: '#15202B', accent: '#1F5F82', accentDark: '#9CCDE8',
-    summary: 'Ablakos programok C#-ban: gombok, listák, adatfájlok, átméretezhető ablak. A konzolos alapokra épít.',
+    summary: 'Ablakos programok C#-ban: gombok, listák, adatfájlok, táblázat, menü, több ablak, adatbázis. A konzolos alapokra épít.',
+    needs: 'Visual Studio 2026 és .NET 10.',
+  },
+  {
+    slug: 'xunit',
+    repo: 'XUnitTesting2026',
+    title: 'Egységtesztelés xUnittal',
+    short: 'xUnit',
+    main: 'xunit-testing-notes.md',
+    pdfPages: 136,
+    color: '#A8D26D', onColor: '#15202B', accent: '#3F6B14', accentDark: '#A8D26D',
+    summary: 'Tesztek C# programokhoz: az első zöld teszttől a tesztelhető programszerkezeten át a hibajegyekig.',
     needs: 'Visual Studio 2026 és .NET 10.',
   },
   {
@@ -70,9 +81,11 @@ export const notes = [
     title: 'ASP.NET Core MVC',
     short: 'ASP.NET Core MVC',
     main: 'aspnet-mvc-notes.md',
-    pdfPages: 113,
+    part: 'I. rész',
+    extras: { file: 'aspnet-mvc-notes-part-2.md', prefix: '', part: 'II. rész: ami a munkahelyen vár', lead: 'A II. részről' },
+    pdfPages: 303,
     color: '#B02A4C', onColor: '#FFFFFF', accent: '#B02A4C', accentDark: '#F5A3B7',
-    summary: 'Teljes webalkalmazás egy kézművesháznak: oldalak, adatbázis, űrlapok, bejelentkezés, tesztek, közzététel.',
+    summary: 'Teljes webalkalmazás egy kézművesháznak az első oldaltól a közzétételig, majd tovább a webáruházig és az üzemeltetésig.',
     needs: 'Visual Studio 2026 az ASP.NET munkacsomaggal, .NET 10 és a vele települő LocalDB.',
   },
   {
@@ -103,7 +116,7 @@ export const notes = [
 export const startingPoints = [
   { title: 'Még sosem programoztam', notes: ['python'] },
   { title: 'Programoztam már, de C#-ban nem', notes: ['csharp-console'] },
-  { title: 'A C# alapjai megvannak', notes: ['windows-forms', 'maui', 'aspnet-web-api', 'aspnet-mvc', 'unity-2d'] },
+  { title: 'A C# alapjai megvannak', notes: ['windows-forms', 'xunit', 'maui', 'aspnet-web-api', 'aspnet-mvc', 'unity-2d'] },
   { title: 'Bármikor jól jön', notes: ['git-github'] },
 ];
 
