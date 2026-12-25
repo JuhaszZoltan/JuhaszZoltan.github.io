@@ -23,7 +23,7 @@ export const notes = [
     short: 'C# konzolos programozás',
     main: 'csharp-console-notes.md',
     extras: { file: 'csharp-console-extras.md', prefix: 'extra', part: 'Kiegészítő füzet' },
-    pdfPages: 528,
+    pdfPages: 531,
     color: '#2A3E9E', onColor: '#FFFFFF', accent: '#2A3E9E', accentDark: '#A9BBFF',
     summary: 'Az első programtól az objektumokon és a LINQ-lekérdezéseken át a szakmai vizsga konzolos feladatáig.',
     needs: 'Visual Studio 2026 és .NET 10.',
