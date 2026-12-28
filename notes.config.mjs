@@ -47,6 +47,18 @@ export const notes = [
     needs: 'Visual Studio 2026 és .NET 10.',
   },
   {
+    slug: 'wpf',
+    repo: 'DotNetWpf2027',
+    title: 'WPF: ablakos programok C#-ban',
+    short: 'WPF',
+    main: 'wpf-notes.md',
+    pdfPages: 181,
+    color: '#D9D2C3', onColor: '#15202B', accent: '#6B5B34', accentDark: '#D9D2C3',
+    summary: 'Asztali programok Windowsra: szerencsesüti, kapukód, aknakereső, a végén adatbázisos filmtár, tesztekkel és kiadással.',
+    needs: 'Visual Studio 2026, .NET 10 és alapszintű C#. Windows Forms-előismeret nem kell.',
+    download: 'a programokhoz kapott fájlok is, egy zipben',
+  },
+  {
     slug: 'xunit',
     repo: 'XUnitTesting2026',
     title: 'Egységtesztelés xUnittal',
@@ -147,7 +159,7 @@ export const notes = [
 export const startingPoints = [
   { title: 'Még sosem programoztam', notes: ['python'] },
   { title: 'Programoztam már, de C#-ban nem', notes: ['csharp-console'] },
-  { title: 'A C# alapjai megvannak', notes: ['windows-forms', 'xunit', 'maui', 'aspnet-web-api', 'aspnet-mvc', 'unity-2d', 'godot'] },
+  { title: 'A C# alapjai megvannak', notes: ['windows-forms', 'wpf', 'xunit', 'maui', 'aspnet-web-api', 'aspnet-mvc', 'unity-2d', 'godot'] },
   { title: 'A HTML, a CSS és a JavaScript már megy', notes: ['angular'] },
   { title: 'Bármikor jól jön', notes: ['git-github'] },
 ];

@@ -69,25 +69,33 @@ const heading = (x) => ({
   label: x.number ? `${x.number}${/^[A-Z]$/.test(x.number) ? ' –' : ''} ${plainText(x.title)}` : plainText(x.title),
 });
 
-/** A tartalomjegyzék „Rész” oszlopa: fejezetszám → rész neve. */
+/** Fejezetszám → rész neve: a tartalomjegyzék „Rész” oszlopából, vagy ha az a számmal („#”) kezdődik, a félkövér közbülső sorokból. */
 function readParts(intro) {
   const parts = {};
-  let current = '', inside = false;
+  let current = '', inside = false, column = 1;
   for (const line of intro.split('\n')) {
     const cells = line.startsWith('|') ? line.split('|').slice(1, -1).map((c) => c.trim()) : null;
     if (!cells) { inside = false; continue; }
-    if (cells[0] === 'Rész') { inside = true; continue; }
+    if (cells[0] === 'Rész' || cells[0] === '#') { inside = true; column = cells[0] === '#' ? 0 : 1; continue; }
     if (!inside || /^-+$/.test(cells[0])) continue;
-    current = cells[0] || current;
-    if (/^\d+$/.test(cells[1])) parts[Number(cells[1])] = current;
+    current = (column ? cells[0] : !cells[0] && cells[1].match(/^\*\*(.+)\*\*$/)?.[1]) || current;
+    if (current && /^\d+$/.test(cells[column])) parts[Number(cells[column])] = current;
   }
   return parts;
 }
 
 function readChapters(text, slugPrefix = '') {
-  const [, cover, ...chapters] = splitByHeading(text, 1);
+  const [, cover, ...parts] = splitByHeading(text, 1);
+  // A „II. rész: …” címsor nem külön fejezet: a bevezető szövege a rész első fejezetének az elejére kerül.
+  const chapters = [];
+  let partLead = '';
+  for (const { title, body } of parts) {
+    if (/^[IVX]+\. rész: /.test(title)) { partLead = body.replace(/\n---\s*$/, '\n'); continue; }
+    chapters.push({ title, body: partLead + body });
+    partLead = '';
+  }
   const intro = cover.body.replace(/<!-- pdf-cover-begin -->[\s\S]*?<!-- pdf-cover-end -->/, '');
-  const credits = cover.body.match(/<div class="credits">\n([\s\S]*?)<\/div>/)?.[1] ?? '';
+  const credits = cover.body.match(/<div class="credits">\n([\s\S]*?)<\/div>/)?.[1] ?? cover.body.match(/^Összeállította: .+$/m)?.[0] ?? '';
   return {
     intro, credits,
     chapters: chapters.map(({ title, body }) => {
@@ -96,6 +104,7 @@ function readChapters(text, slugPrefix = '') {
       const used = new Set();
       return {
         ...heading({ ...head, slug: slugPrefix ? `${slugPrefix}-${head.slug}` : head.slug }),
+        anchor: githubAnchor(title),
         body: lead.body,
         sections: sections.map((s) => {
           const parsed = heading(parseSectionTitle(s.title));
@@ -190,9 +199,12 @@ const internal = Object.fromEntries(notes.map((n) => [n.repoUrl, n.url]));
 
 /** A jegyzet linkjei a másik jegyzetre vagy részre az oldalon belül, a repó más fájljaira a GitHubra mutatnak. */
 const resolveLink = ({ note, chapter }) => (href) => {
-  // A fejezet másik szakaszára mutató horgony itt külön oldal.
-  const section = href.startsWith('#') && chapter?.sections.find((s) => s.anchor === decodeURIComponent(href.slice(1)));
-  if (section) return section.url;
+  // A fejezetre vagy a fejezet másik szakaszára mutató horgony itt külön oldal.
+  if (href.startsWith('#')) {
+    const anchor = decodeURIComponent(href.slice(1));
+    const target = [...(chapter?.sections ?? []), ...note.chapters].find((x) => x.anchor === anchor);
+    if (target) return target.url;
+  }
   if (internal[href.replace(/\/$/, '')]) return internal[href.replace(/\/$/, '')];
   if (href === note.main) return note.url;
   if (note.files[href]) return note.files[href];

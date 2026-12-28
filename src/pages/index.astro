@@ -8,7 +8,7 @@ import { stackBooks } from '../lib/shelf.mjs';
 import { isOpen } from '../lib/unfinished.mjs';
 import { startingPoints } from '../../notes.config.mjs';
 
-const NUMBERS = ['Nulla', 'Egy', 'Két', 'Három', 'Négy', 'Öt', 'Hat', 'Hét', 'Nyolc', 'Kilenc', 'Tíz', 'Tizenegy', 'Tizenkét'];
+const NUMBERS = ['Nulla', 'Egy', 'Két', 'Három', 'Négy', 'Öt', 'Hat', 'Hét', 'Nyolc', 'Kilenc', 'Tíz', 'Tizenegy', 'Tizenkét', 'Tizenhárom', 'Tizennégy', 'Tizenöt', 'Tizenhat', 'Tizenhét', 'Tizennyolc', 'Tizenkilenc', 'Húsz'];
 const shelf = stackBooks(notes);
 const latest = notes.map((n) => n.releases[0]).sort((a, b) => b.date.localeCompare(a.date)).slice(0, 5);
 ---
