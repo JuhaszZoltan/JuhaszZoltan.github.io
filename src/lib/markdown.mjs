@@ -10,8 +10,8 @@ import { unified } from 'unified';
 import { SKIP, visit } from 'unist-util-visit';
 
 const MAX = { width: 760, height: 620 };
-const LANGS = ['csharp', 'python', 'xml', 'http', 'json', 'sql', 'razor', 'shellscript', 'powershell', 'javascript', 'html'];
-const ALIAS = { cshtml: 'razor', sh: 'shellscript', js: 'javascript' };
+const LANGS = ['csharp', 'python', 'xml', 'http', 'json', 'sql', 'razor', 'shellscript', 'powershell', 'javascript', 'typescript', 'html', 'css', 'yaml'];
+const ALIAS = { cshtml: 'razor', sh: 'shellscript', js: 'javascript', ts: 'typescript' };
 const COLORS = { 'zöld': 'green', 'piros': 'red', 'sárga': 'yellow', 'cián': 'cyan', 'szürke': 'gray', 'kék': 'blue', 'lila': 'magenta' };
 
 // A kiemelés osztályokat ad (.t-key, .t-str…), a színük a stíluslapban van, világos és sötét változatban.
@@ -27,7 +27,7 @@ const theme = {
     token('#000000', 'keyword.operator'),
     token('#000001', 'keyword.operator.expression', 'keyword.operator.new', 'keyword.operator.logical.python', 'keyword.operator.word'),
     token('#000002', 'string', 'punctuation.definition.string', 'constant.character'),
-    token('#000000', 'meta.interpolation', 'meta.embedded.line', 'meta.fstring.python constant.character.format.placeholder'),
+    token('#000000', 'meta.interpolation', 'meta.template.expression', 'meta.embedded.line', 'meta.fstring.python constant.character.format.placeholder'),
     token('#000003', 'comment', 'punctuation.definition.comment'),
     token('#000004', 'entity.name.type', 'entity.name.class', 'support.class', 'support.type.python', 'support.function.builtin.python', 'entity.other.attribute-name', 'entity.other.inherited-class'),
   ],

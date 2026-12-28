@@ -1,7 +1,7 @@
 // A weboldalon megjelenő jegyzetek. Új jegyzet: egy új elem ide, a többit az építés elvégzi.
 // pdfPages: a kiadott PDF oldalszáma (ettől függ a könyv vastagsága a főoldalon).
 // route: a "rövid út" fejezetei, ha a jegyzetnek van ilyenje.
-// folders: ha minden fejezet külön mappában van (main helyett); intro: a bevezető fájlja, a sorrend a README.md táblázatából jön.
+// folders: ha minden fejezet külön fájlban van (main helyett); intro: a bevezető fájlja, a sorrend a README.md táblázatából jön.
 // games: ebből a fájlból derül ki, mely játékok tölthetők le a kiadás oldaláról Windowsra.
 // download: mi van még a kiadás oldalán a PDF mellett.
 // project: a jegyzetben épülő mintajáték repója és tervdokumentuma. playUrl: ahol játszható; amíg üres, a link szürke.
@@ -94,6 +94,18 @@ export const notes = [
     needs: 'Visual Studio 2026 az ASP.NET munkacsomaggal, .NET 10 és a vele települő LocalDB.',
   },
   {
+    slug: 'angular',
+    repo: 'AngularBasics2027',
+    title: 'Angular alapok TypeScripttel',
+    short: 'Angular',
+    folders: { intro: 'tools/intro.md' },
+    pdfPages: 107,
+    color: '#F39AC1', onColor: '#15202B', accent: '#A3195B', accentDark: '#F7B5D2',
+    summary: 'Webalkalmazás a böngészőben, az első parancstól a kiadásig. Végig egyetlen program épül: egy ház közös kölcsönzőpolca.',
+    needs: 'HTML-, CSS- és JavaScript-alapok, Node.js, Angular 22 és Visual Studio Code.',
+    download: 'a gyakorló szerver fájljai is, egy zipben',
+  },
+  {
     slug: 'unity-2d',
     repo: 'Unity2DGameDev2026',
     title: 'Unity 2D játékfejlesztés',
@@ -136,6 +148,7 @@ export const startingPoints = [
   { title: 'Még sosem programoztam', notes: ['python'] },
   { title: 'Programoztam már, de C#-ban nem', notes: ['csharp-console'] },
   { title: 'A C# alapjai megvannak', notes: ['windows-forms', 'xunit', 'maui', 'aspnet-web-api', 'aspnet-mvc', 'unity-2d', 'godot'] },
+  { title: 'A HTML, a CSS és a JavaScript már megy', notes: ['angular'] },
   { title: 'Bármikor jól jön', notes: ['git-github'] },
 ];
 
@@ -161,7 +174,7 @@ export const paths = [
       { missing: 'HTML, CSS, JavaScript és SQL', text: 'A webes jegyzetek ezeket ismertnek veszik.' },
       { note: 'aspnet-web-api', text: 'REST API adatbázissal és tesztekkel. A technikusi vizsga backend-feladata is ilyen.' },
       { note: 'aspnet-mvc', text: 'Kész oldalakat küldő szerver: űrlapok, bejelentkezés, jogosultság, közzététel.' },
-      { missing: 'Frontend-keretrendszer', text: 'A böngészőben futó felület a Web API fölé.' },
+      { note: 'angular', text: 'A böngészőben futó felület a Web API fölé.' },
     ],
   },
   {

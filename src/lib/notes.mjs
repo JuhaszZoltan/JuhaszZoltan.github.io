@@ -50,6 +50,9 @@ function parseChapterTitle(title) {
   return { number: '', slug: { 'Függelék': 'appendix', 'Fogalomtár': 'glossary' }[title] ?? slugify(title), title };
 }
 
+/** A címsor horgonya, ahogy a GitHub képzi. */
+const githubAnchor = (title) => title.toLowerCase().replace(/[^\p{L}\p{N}_\- ]/gu, '').replaceAll(' ', '-');
+
 function parseSectionTitle(title) {
   let m = title.match(/^(?:\d+|[A-Z])\.(\d+)\.? (.+)$/);
   if (m) return { number: title.slice(0, title.indexOf(' ')).replace(/\.$/, ''), slug: m[1], title: m[2] };
@@ -98,7 +101,7 @@ function readChapters(text, slugPrefix = '') {
           const parsed = heading(parseSectionTitle(s.title));
           for (let n = 2, base = parsed.slug; used.has(parsed.slug); n++) parsed.slug = `${base}-${n}`;
           used.add(parsed.slug);
-          return { ...parsed, body: s.body };
+          return { ...parsed, anchor: githubAnchor(s.title), body: s.body };
         }),
       };
     }),
@@ -186,7 +189,10 @@ export const releases = notes.flatMap((n) => n.releases).sort((a, b) => b.date.l
 const internal = Object.fromEntries(notes.map((n) => [n.repoUrl, n.url]));
 
 /** A jegyzet linkjei a másik jegyzetre vagy részre az oldalon belül, a repó más fájljaira a GitHubra mutatnak. */
-const resolveLink = (note) => (href) => {
+const resolveLink = ({ note, chapter }) => (href) => {
+  // A fejezet másik szakaszára mutató horgony itt külön oldal.
+  const section = href.startsWith('#') && chapter?.sections.find((s) => s.anchor === decodeURIComponent(href.slice(1)));
+  if (section) return section.url;
   if (internal[href.replace(/\/$/, '')]) return internal[href.replace(/\/$/, '')];
   if (href === note.main) return note.url;
   if (note.files[href]) return note.files[href];
@@ -196,9 +202,9 @@ const resolveLink = (note) => (href) => {
 
 /** Az oldal HTML-je. Az intró h2-kkel kezdődik, a többi oldal h3-mal, ezért ott a címsorok egy szinttel feljebb kerülnek. */
 export const renderPage = (page) => renderMarkdown(page.body, {
-  images: page.note.images, resolveLink: resolveLink(page.note), title: page.label, shift: page.chapter.kind === 'intro' ? 0 : 1,
+  images: page.note.images, resolveLink: resolveLink(page), title: page.label, shift: page.chapter.kind === 'intro' ? 0 : 1,
 });
-export const renderText = (note, text) => renderMarkdown(text, { images: note.images, resolveLink: resolveLink(note), title: note.title, shift: 0 });
+export const renderText = (note, text) => renderMarkdown(text, { images: note.images, resolveLink: resolveLink({ note }), title: note.title, shift: 0 });
 
 // A dátum és a színminta a kódjával együtt marad egy sorban.
 const keepTogether = (text) => text.replace(/\b\d{4}-\d{2}-\d{2}\b/g, '<span class="nowrap">$&</span>').replace(/<span class="swatch"[^>]*><\/span> `[^`]+`/g, '<span class="nowrap">$&</span>');

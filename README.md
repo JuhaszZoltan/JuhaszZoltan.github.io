@@ -30,7 +30,7 @@ A `.github/workflows/publish.yml` minden push után és naponta egyszer újraép
 | a kinézeten változtatni | `src/styles/site.css` |
 | a jegyzetek Markdownjának feldolgozása | `src/lib/markdown.mjs`, `src/lib/notes.mjs` |
 | folyamatos olvasás (a következő rész betöltése görgetéskor) | `src/lib/reader.js` |
-| mappánként tárolt fejezetek összefűzése (Godot) | `src/lib/source.mjs` |
+| fejezetenként külön fájlban tárolt jegyzetek összefűzése (Godot, Angular) | `src/lib/source.mjs` |
 | a mintajáték linkjei és a tervdokumentuma (GDD) | `notes.config.mjs` (`project`), `src/pages/notes/[note]/gdd.astro` |
 | a letölthető játékok listája és méretük | `notes.config.mjs` (`games`), `scripts/prepare-notes.mjs` (`findGames`); ami nincs fent a kiadásnál, kimarad |
 
