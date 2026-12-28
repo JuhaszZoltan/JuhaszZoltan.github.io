@@ -314,6 +314,8 @@ span.soon { cursor: default; }
 .gdd .text > img { display: block; height: auto; margin-bottom: 24px; }
 .swatch { display: inline-block; width: 1em; height: 1em; border: 1px solid var(--line); border-radius: 3px; vertical-align: -.12em; }
 .text a { overflow-wrap: anywhere; }
-.masthead .games { align-items: center; margin-top: 20px; }
+.masthead .games { align-items: center; gap: 10px; margin-top: 20px; }
+.masthead .games .button { min-height: 44px; padding: 6px 14px; font-size: 16px; }
+.masthead .games small { margin-left: 4px; font-size: 14px; font-weight: 400; }
 .masthead .games > span { flex: 0 0 auto; margin-right: 4px; }
 .links + p { margin-top: 12px; }

@@ -5,13 +5,13 @@ import { dirname, join, posix } from 'node:path';
 
 const read = (dir, file) => readFileSync(join(dir, file), 'utf8').replaceAll('\r\n', '\n');
 
-/** A README táblázatának kész fejezetei: a rész neve, a fejezet száma, címe és fájlja. */
+/** A README táblázatának kész fejezetei: a rész neve, a fejezet száma (függeléknél a betűje), címe és fájlja. */
 export function listChapters(dir) {
   const chapters = [];
   let part = '';
   for (const line of read(dir, 'README.md').split('\n')) {
     part = line.match(/^\| *\| \*\*(.+?)\*\* \|/)?.[1] ?? part;
-    const m = line.match(/^\| (\d+) \| \[(.+?)\]\((.+?\.md)\) \|/);
+    const m = line.match(/^\| (\d+|[A-Z]) \| \[(.+?)\]\((.+?\.md)\) \|/);
     if (m) chapters.push({ part, number: m[1], title: m[2], file: m[3] });
   }
   return chapters;
@@ -29,8 +29,11 @@ function joinFolders(dir, intro) {
     .split(/^(```.*\n[\s\S]*?^```$)/m)
     .map((text, i) => (i % 2 ? text : text.replace(/\]\((?!https?:|#)([^)]+)\)/g, (_, link) => `](${posix.join(dirname(file), link)})`)))
     .join(''));
-  // A bevezető oldal címe is „A jegyzetről”, ezért ott ez a címsor kimarad.
-  return [read(dir, intro).replace('## A jegyzetről\n', '').replace('{{chapters}}', () => table).replace('{{license}}', () => used), ...bodies].join('\n\n');
+  // A bevezető oldal címe is „A jegyzetről”, ezért ott ez a címsor kimarad. Az „Ez az I. rész” bekezdés a PDF egy kötetéről szól,
+  // itt a részek egymás után jönnek.
+  const lead = read(dir, intro).replace('## A jegyzetről\n', '');
+  const volume = new Set(chapters.map((c) => c.part)).size > 1 ? /^\*\*Ez az? [IVX]+\. rész.*\n\n/m : /(?!)/;
+  return [lead.replace(volume, '').replace('{{chapters}}', () => table).replace('{{license}}', () => used), ...bodies].join('\n\n');
 }
 
 export const readNote = (dir, note) => (note.folders ? joinFolders(dir, note.folders.intro) : read(dir, note.main));

@@ -41,11 +41,11 @@ function splitByHeading(text, level) {
   return parts.map(({ title, lines }) => ({ title, body: lines.join('\n') }));
 }
 
-/** „03 – Cím”, „3. fejezet: Cím”, „3. Cím”, „A függelék – Cím”, „A függelék: Cím”, „Függelék”, „Fogalomtár” */
+/** „03 – Cím”, „3. fejezet: Cím”, „3. Cím”, „A függelék – Cím”, „A függelék: Cím”, „A. Cím”, „Függelék”, „Fogalomtár” */
 function parseChapterTitle(title) {
   let m = title.match(/^(\d+) – (.+)$/) ?? title.match(/^(\d+)\. fejezet: (.+)$/) ?? title.match(/^(\d+)\. (.+)$/);
   if (m) return { number: m[1], slug: m[1].padStart(2, '0'), title: capitalize(m[2]) };
-  m = title.match(/^([A-Z])(?:\.? függelék)? – (.+)$/) ?? title.match(/^([A-Z]) (?:függelék|kiegészítő): (.+)$/);
+  m = title.match(/^([A-Z])(?:\.? függelék)? – (.+)$/) ?? title.match(/^([A-Z]) (?:függelék|kiegészítő): (.+)$/) ?? title.match(/^([A-Z])\. (.+)$/);
   if (m) return { number: m[1], slug: m[1].toLowerCase(), title: capitalize(m[2]) };
   return { number: '', slug: { 'Függelék': 'appendix', 'Fogalomtár': 'glossary' }[title] ?? slugify(title), title };
 }
@@ -80,6 +80,8 @@ function readParts(intro) {
     if (!inside || /^-+$/.test(cells[0])) continue;
     current = (column ? cells[0] : !cells[0] && cells[1].match(/^\*\*(.+)\*\*$/)?.[1]) || current;
     if (current && /^\d+$/.test(cells[column])) parts[Number(cells[column])] = current;
+    // Függelék csak akkor kerül egy csoportba, ha annak nem számozott rész a címe.
+    else if (/^[A-Z]$/.test(cells[column]) && !/^[IVX]+\. /.test(current)) parts[cells[column]] = current;
   }
   return parts;
 }
@@ -156,7 +158,7 @@ function loadNote(settings, info) {
   note.credits = main.credits;
 
   const intro = { ...heading({ number: '', slug: 'intro', title: 'A jegyzetről' }), body: '', sections: [], bodies: main.intro, kind: 'intro' };
-  note.chapters = main.chapters.map((c) => ({ ...c, part: partOf[Number(c.number)] ?? '' }));
+  note.chapters = main.chapters.map((c) => ({ ...c, part: partOf[/^\d+$/.test(c.number) ? Number(c.number) : c.number] ?? '' }));
   // Rész nélküli fejezet (függelék, fogalomtár) egy részekre osztott jegyzetben külön csoportba kerül.
   if (Object.keys(partOf).length) for (const c of note.chapters) c.part ||= 'A jegyzet végén';
   else if (note.part) for (const c of note.chapters) c.part = note.part;
@@ -167,7 +169,7 @@ function loadNote(settings, info) {
   }
   note.intro = intro;
   // Fejezetenkénti mappáknál a fejezet fájlja → az oldala.
-  note.files = Object.fromEntries((note.folders ? listChapters(dir) : []).map(({ file, number }) => [file, `${note.url}${number.padStart(2, '0')}/`]));
+  note.files = Object.fromEntries((note.folders ? listChapters(dir) : []).map(({ file, number }) => [file, `${note.url}${/\d/.test(number) ? number.padStart(2, '0') : number.toLowerCase()}/`]));
   if (settings.project) note.project = loadProject(settings.project, note.url);
   note.releases = readReleases(join(dir, 'CHANGELOG.md'), note);
   note.date = note.releases.find((r) => r.version === note.version)?.date ?? note.releases[0].date;

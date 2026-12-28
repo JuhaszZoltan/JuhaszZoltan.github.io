@@ -29,7 +29,7 @@ const extra = (list) => (note.route && !list.some((c) => note.route.includes(c.s
     {note.games.length > 0 && (
       <div class="buttons games" role="group" aria-labelledby="games-label">
         <span id="games-label">Játékok Windowsra (zip):</span>
-        {note.games.map((game) => <a class="button" href={game.url}>{game.title}, {game.size} MB</a>)}
+        {note.games.map((game) => <a class="button" href={game.url}>{game.title} <small>{game.size} MB</small></a>)}
       </div>
     )}
   </div>
