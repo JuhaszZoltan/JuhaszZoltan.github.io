@@ -1,6 +1,9 @@
 // A weboldalon megjelenő jegyzetek. Új jegyzet: egy új elem ide, a többit az építés elvégzi.
 // pdfPages: a kiadott PDF oldalszáma (ettől függ a könyv vastagsága a főoldalon).
 // route: a "rövid út" fejezetei, ha a jegyzetnek van ilyenje.
+// folders: ha minden fejezet külön mappában van (main helyett); intro: a bevezető fájlja, a sorrend a README.md táblázatából jön.
+// games: ebből a fájlból derül ki, mely játékok tölthetők le a kiadás oldaláról Windowsra.
+// download: mi van még a kiadás oldalán a PDF mellett.
 // project: a jegyzetben épülő mintajáték repója és tervdokumentuma. playUrl: ahol játszható; amíg üres, a link szürke.
 export const github = 'https://github.com/JuhaszZoltan';
 
@@ -102,6 +105,19 @@ export const notes = [
     project: { title: 'Cinderwood', slug: 'cinderwood', repo: 'Unity2DCinderwood2026', gdd: 'docs/cinderwood-gdd.md', playUrl: 'https://juhaszzoltan.github.io/cinderwood/' },
   },
   {
+    slug: 'godot',
+    repo: 'GodotGames2027',
+    title: 'Godot C#-ban, kis játékokon át',
+    short: 'Godot',
+    folders: { intro: 'tools/part-1.md' },
+    games: 'tools/export_games.py',
+    pdfPages: 116,
+    color: '#3A78A8', onColor: '#FFFFFF', accent: '#2B6490', accentDark: '#93C6EA',
+    summary: 'Minden fejezet egy kész kis játék, más műfajban és más hangulatban: kalandkönyv, Pong, Flappy, Snake.',
+    needs: 'Godot 4.8 (.NET), .NET 10 SDK és alapszintű C#.',
+    download: 'a kész Godot-projektek is, egy zipben',
+  },
+  {
     slug: 'git-github',
     repo: 'GitHubGuide2026',
     title: 'Git és GitHub lépésről lépésre',
@@ -118,7 +134,7 @@ export const notes = [
 export const startingPoints = [
   { title: 'Még sosem programoztam', notes: ['python'] },
   { title: 'Programoztam már, de C#-ban nem', notes: ['csharp-console'] },
-  { title: 'A C# alapjai megvannak', notes: ['windows-forms', 'xunit', 'maui', 'aspnet-web-api', 'aspnet-mvc', 'unity-2d'] },
+  { title: 'A C# alapjai megvannak', notes: ['windows-forms', 'xunit', 'maui', 'aspnet-web-api', 'aspnet-mvc', 'unity-2d', 'godot'] },
   { title: 'Bármikor jól jön', notes: ['git-github'] },
 ];
 

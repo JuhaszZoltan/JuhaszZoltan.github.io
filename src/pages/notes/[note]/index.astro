@@ -26,6 +26,12 @@ const extra = (list) => (note.route && !list.some((c) => note.route.includes(c.s
       {project && <a class="button" href={project.repoUrl}>Forráskód</a>}
       {project && <a class="button" href={project.gddUrl}>GDD</a>}
     </div>
+    {note.games.length > 0 && (
+      <div class="buttons games" role="group" aria-labelledby="games-label">
+        <span id="games-label">Játékok Windowsra (zip):</span>
+        {note.games.map((game) => <a class="button" href={game.url}>{game.title}, {game.size} MB</a>)}
+      </div>
+    )}
   </div>
 </div>
 <main class="wrap contents">
@@ -54,10 +60,19 @@ const extra = (list) => (note.route && !list.some((c) => note.route.includes(c.s
         </ul>
       </section>
     )}
+    {note.games.length > 0 && (
+      <section>
+        <h2>A játékok Windowsra</h2>
+        <ul class="plain-list links">
+          {note.games.map((game) => <li><a href={game.url}>{game.title}</a> (zip, {game.size} MB)</li>)}
+        </ul>
+        <p>Csomagold ki, és indítsd el az <code>.exe</code> fájlt. Az első indításkor a Windows rákérdez: <b>További információ &gt; Futtatás mindenképpen</b>.</p>
+      </section>
+    )}
     <section><h2>Mielőtt nekikezdesz</h2><p><a href={note.intro.url}>A jegyzetről</a>: célok, felépítés, jelölések, és hogyan használd.</p></section>
     {note.route && <section><h2>Ha kevés az idő</h2><p>{note.routeText}</p></section>}
     <section><h2>Mi kell hozzá?</h2><p>{note.needs}</p></section>
-    <section><h2>Letöltés</h2><p>A <a href={note.pdfUrl}>kiadás oldalán</a> a PDF mellett ott vannak a feladatok fájljai is, ha a jegyzethez tartoznak ilyenek.</p></section>
+    <section><h2>Letöltés</h2><p>A <a href={note.pdfUrl}>kiadás oldalán</a> a PDF mellett ott vannak {note.download ?? 'a feladatok fájljai is, ha a jegyzethez tartoznak ilyenek'}.</p></section>
     <section><h2>Változat</h2><p>{note.version}, {formatDate(note.date)} <a href="/updates/">Mi változott?</a></p><p>Hibát találtál? <a href={`${note.repoUrl}/issues`}>Jelezd a GitHubon</a>.</p></section>
     <section><h2>Szerző, licenc</h2><Fragment set:html={renderText(note, note.credits)} /></section>
   </aside>

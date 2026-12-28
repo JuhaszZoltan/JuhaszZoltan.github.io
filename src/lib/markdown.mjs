@@ -163,11 +163,13 @@ function rehypeNote({ images, resolveLink, shift }) {
       if (node.tagName !== 'img') return;
       const image = images[node.properties.src];
       if (!image) throw new Error(`hiányzó kép: ${node.properties.src}`);
-      const asked = Number(node.properties.width) || Math.min(image.width, MAX.width, (MAX.height * image.width) / image.height);
+      // A magas folyamatábra teljes szélességű, és külön is megnyitható, mert kicsinyítve olvashatatlan.
+      const tall = image.url.endsWith('.svg') && image.height > MAX.height && image.height > image.width * 1.2;
+      const asked = Number(node.properties.width) || (tall && Math.min(image.width, MAX.width)) || Math.min(image.width, MAX.width, (MAX.height * image.width) / image.height);
       node.properties = {
         src: image.url, alt: node.properties.alt ?? '', loading: 'lazy', decoding: 'async',
         width: Math.round(asked), height: Math.round((asked * image.height) / image.width),
-        className: image.url.endsWith('.svg') ? ['drawing'] : [],
+        className: tall ? ['drawing', 'tall'] : image.url.endsWith('.svg') ? ['drawing'] : [],
       };
     });
 
@@ -178,7 +180,8 @@ function rehypeNote({ images, resolveLink, shift }) {
       const image = kids[0];
       const caption = image.properties.alt;
       const isRaw = node.properties.className?.includes('figure');
-      const figure = h('figure', {}, [image]);
+      const figure = h('figure', {}, [image.properties.className.includes('tall')
+        ? h('a', { href: image.properties.src, ariaLabel: `${caption}, megnyitás külön` }, [image]) : image]);
       if (!isRaw && caption && !caption.startsWith('UI-vázlat')) {
         image.properties.alt = '';
         figure.children.push(h('figcaption', {}, [text(caption)]));

@@ -4,9 +4,10 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { cpus } from 'node:os';
-import { basename, dirname, extname, join } from 'node:path';
+import { dirname, extname, join } from 'node:path';
 import sharp from 'sharp';
 import { github, notes } from '../notes.config.mjs';
+import { readNote } from '../src/lib/source.mjs';
 
 const MAX_WIDTH = 1600;
 const only = process.argv.slice(2);
@@ -22,17 +23,19 @@ function latestTag(url) {
   return tags.at(-1).name;
 }
 
-async function convert(from, slug) {
+async function convert({ path: from, key }, slug) {
   const ext = extname(from).toLowerCase();
+  // A mappánként ismétlődő képnevek (PONG/img/game.png) a mappa nevével együtt egyediek.
+  const base = key.slice(0, -ext.length).replace(/(^|\/)img\//, '$1').replaceAll('/', '-').toLowerCase();
   const outDir = join('public', 'media', slug);
   if (ext === '.svg') {
     const svg = readFileSync(from, 'utf8');
     const root = svg.match(/<svg[^>]*>/)[0];
     const box = root.match(/viewBox="[\d.-]+[ ,]+[\d.-]+[ ,]+([\d.]+)[ ,]+([\d.]+)"/);
-    writeFileSync(join(outDir, basename(from)), svg);
-    return { url: `/media/${slug}/${basename(from)}`, width: Math.round(box?.[1] ?? 800), height: Math.round(box?.[2] ?? 600) };
+    writeFileSync(join(outDir, `${base}.svg`), svg);
+    return { url: `/media/${slug}/${base}.svg`, width: Math.round(box?.[1] ?? 800), height: Math.round(box?.[2] ?? 600) };
   }
-  const name = basename(from, extname(from)) + '.webp';
+  const name = `${base}.webp`;
   const info = await sharp(from).resize({ width: MAX_WIDTH, withoutEnlargement: true }).webp({ quality: 84 }).toFile(join(outDir, name));
   return { url: `/media/${slug}/${name}`, width: info.width, height: info.height };
 }
@@ -42,16 +45,30 @@ async function convertImages(dir, slug, text) {
   const outDir = join('public', 'media', slug);
   rmSync(outDir, { recursive: true, force: true });
   mkdirSync(outDir, { recursive: true });
-  const queue = readdirSync(join(dir, 'img'), { recursive: true, withFileTypes: true })
+  const queue = readdirSync(dir, { recursive: true, withFileTypes: true })
     .filter((e) => e.isFile() && /\.(png|jpe?g|svg)$/i.test(e.name))
     .map((e) => join(e.parentPath, e.name))
     .map((path) => ({ path, key: path.slice(dir.length + 1).replaceAll('\\', '/') }))
     .filter(({ key }) => text.includes(key));
   const images = {};
   await Promise.all(Array.from({ length: cpus().length }, async () => {
-    for (let f = queue.shift(); f; f = queue.shift()) images[f.key] = await convert(f.path, slug);
+    for (let f = queue.shift(); f; f = queue.shift()) images[f.key] = await convert(f, slug);
   }));
   return images;
+}
+
+/** A kiadáshoz csatolt, Windowson indítható játékok: cím, letöltési cím, méret. Ami nincs fent a kiadásnál, kimarad. */
+async function findGames(dir, { repo, games }, tag) {
+  const listed = [...readFileSync(join(dir, games), 'utf8').matchAll(/^ {4}"[^"]+": \("(\w+)", "([^"]+)"/gm)];
+  if (!listed.length) throw new Error(`${repo}: nincs játék a ${games} fájlban`);
+  const found = await Promise.all(listed.map(async ([, file, title]) => {
+    const url = `${github}/${repo}/releases/download/${tag}/${file}-${tag}-win-x64.zip`;
+    const response = await fetch(url);
+    await response.body?.cancel();
+    if (!response.ok) console.warn(`${repo}: nem tölthető le (${response.status}): ${url}`);
+    return response.ok && { title, url, size: Math.round(response.headers.get('content-length') / 1e6) };
+  }));
+  return found.filter(Boolean);
 }
 
 /** A jegyzet mintaprojektjének tervdokumentuma (GDD) a projekt repójának main ágáról. */
@@ -87,9 +104,9 @@ for (const note of notes) {
   rmSync(dir, { recursive: true, force: true });
   git('clone', '--quiet', '--depth', '1', '--branch', tag, '-c', 'advice.detachedHead=false', url, dir);
 
-  const text = [note.main, note.extras?.file].filter(Boolean).map((f) => readFileSync(join(dir, f), 'utf8')).join('\n');
+  const text = readNote(dir, note) + (note.extras ? readFileSync(join(dir, note.extras.file), 'utf8') : '');
   const images = await convertImages(dir, note.slug, text);
-  info[note.slug] = { tag, images };
+  info[note.slug] = { tag, images, games: note.games ? await findGames(dir, note, tag) : [] };
   console.log(`${note.slug}: ${tag}, ${Object.keys(images).length} kép`);
 }
 writeFileSync(infoFile, JSON.stringify(info, null, 1));

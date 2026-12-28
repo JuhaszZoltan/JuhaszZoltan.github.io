@@ -3,6 +3,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { github, notes as config } from '../../notes.config.mjs';
 import { inlineHtml, plainText, renderMarkdown } from './markdown.mjs';
+import { listChapters, readNote } from './source.mjs';
 
 const SECTION_SLUGS = {
   'Összefoglalás': 'summary',
@@ -40,9 +41,9 @@ function splitByHeading(text, level) {
   return parts.map(({ title, lines }) => ({ title, body: lines.join('\n') }));
 }
 
-/** „03 – Cím”, „3. fejezet: Cím”, „A függelék – Cím”, „A függelék: Cím”, „Függelék”, „Fogalomtár” */
+/** „03 – Cím”, „3. fejezet: Cím”, „3. Cím”, „A függelék – Cím”, „A függelék: Cím”, „Függelék”, „Fogalomtár” */
 function parseChapterTitle(title) {
-  let m = title.match(/^(\d+) – (.+)$/) ?? title.match(/^(\d+)\. fejezet: (.+)$/);
+  let m = title.match(/^(\d+) – (.+)$/) ?? title.match(/^(\d+)\. fejezet: (.+)$/) ?? title.match(/^(\d+)\. (.+)$/);
   if (m) return { number: m[1], slug: m[1].padStart(2, '0'), title: capitalize(m[2]) };
   m = title.match(/^([A-Z])(?:\.? függelék)? – (.+)$/) ?? title.match(/^([A-Z]) (?:függelék|kiegészítő): (.+)$/);
   if (m) return { number: m[1], slug: m[1].toLowerCase(), title: capitalize(m[2]) };
@@ -80,8 +81,8 @@ function readParts(intro) {
   return parts;
 }
 
-function readChapters(file, slugPrefix = '') {
-  const [, cover, ...chapters] = splitByHeading(readFileSync(file, 'utf8').replaceAll('\r\n', '\n'), 1);
+function readChapters(text, slugPrefix = '') {
+  const [, cover, ...chapters] = splitByHeading(text, 1);
   const intro = cover.body.replace(/<!-- pdf-cover-begin -->[\s\S]*?<!-- pdf-cover-end -->/, '');
   const credits = cover.body.match(/<div class="credits">\n([\s\S]*?)<\/div>/)?.[1] ?? '';
   return {
@@ -134,11 +135,11 @@ function loadProject(settings, noteUrl) {
 
 function loadNote(settings, info) {
   const dir = join('.notes', settings.repo);
-  const note = { ...settings, tag: info.tag, images: info.images, version: info.tag.slice(1) };
+  const note = { ...settings, tag: info.tag, images: info.images, games: info.games ?? [], version: info.tag.slice(1) };
   note.url = `/notes/${note.slug}/`;
   note.repoUrl = `${github}/${note.repo}`;
   note.pdfUrl = `${note.repoUrl}/releases/latest`;
-  const main = readChapters(join(dir, note.main));
+  const main = readChapters(readNote(dir, note));
   const partOf = readParts(main.intro);
   note.credits = main.credits;
 
@@ -148,11 +149,13 @@ function loadNote(settings, info) {
   if (Object.keys(partOf).length) for (const c of note.chapters) c.part ||= 'A jegyzet végén';
   else if (note.part) for (const c of note.chapters) c.part = note.part;
   if (note.extras) {
-    const extra = readChapters(join(dir, note.extras.file), note.extras.prefix);
+    const extra = readChapters(readNote(dir, { main: note.extras.file }), note.extras.prefix);
     const lead = { ...heading({ number: '', slug: 'extras', title: note.extras.lead ?? 'A kiegészítőkről' }), body: '', sections: [], bodies: extra.intro, kind: 'intro' };
     note.chapters.push(...[lead, ...extra.chapters].map((c) => ({ ...c, part: note.extras.part })));
   }
   note.intro = intro;
+  // Fejezetenkénti mappáknál a fejezet fájlja → az oldala.
+  note.files = Object.fromEntries((note.folders ? listChapters(dir) : []).map(({ file, number }) => [file, `${note.url}${number.padStart(2, '0')}/`]));
   if (settings.project) note.project = loadProject(settings.project, note.url);
   note.releases = readReleases(join(dir, 'CHANGELOG.md'), note);
   note.date = note.releases.find((r) => r.version === note.version)?.date ?? note.releases[0].date;
@@ -186,6 +189,7 @@ const internal = Object.fromEntries(notes.map((n) => [n.repoUrl, n.url]));
 const resolveLink = (note) => (href) => {
   if (internal[href.replace(/\/$/, '')]) return internal[href.replace(/\/$/, '')];
   if (href === note.main) return note.url;
+  if (note.files[href]) return note.files[href];
   if (href === note.extras?.file) return `${note.url}extras/`;
   return /^([a-z]+:|[#/])/i.test(href) ? href : `${note.repoUrl}/blob/${note.tag}/${href}`;
 };
