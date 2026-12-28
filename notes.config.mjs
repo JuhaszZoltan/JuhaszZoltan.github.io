@@ -1,5 +1,6 @@
 // A weboldalon megjelenő jegyzetek. Új jegyzet: egy új elem ide, a többit az építés elvégzi.
-// pdfPages: a kiadott PDF oldalszáma (ettől függ a könyv vastagsága a főoldalon).
+// pdfPages: a kiadott PDF oldalszáma (ettől függ a könyv vastagsága a főoldalon). pdfVolumes: ha több kötetben jelenik meg, a kötetek száma,
+// a pdfPages ilyenkor az összes oldal.
 // route: a "rövid út" fejezetei, ha a jegyzetnek van ilyenje.
 // folders: ha minden fejezet külön fájlban van (main helyett); intro: a bevezető fájlja, a sorrend a README.md táblázatából jön.
 // games: ebből a fájlból derül ki, mely játékok tölthetők le a kiadás oldaláról Windowsra.
@@ -136,9 +137,10 @@ export const notes = [
     short: 'Godot',
     folders: { intro: 'tools/part-1.md' },
     games: 'tools/export_games.py',
-    pdfPages: 116,
+    pdfPages: 459,
+    pdfVolumes: 3,
     color: '#3A78A8', onColor: '#FFFFFF', accent: '#2B6490', accentDark: '#93C6EA',
-    summary: 'Minden fejezet egy kész kis játék, más műfajban és más hangulatban: kalandkönyv, Pong, Flappy, Snake.',
+    summary: 'Minden fejezet egy kész kis játék, más műfajban és más hangulatban: kalandkönyv, Pong, Snake, aknakereső, túlélő aréna, tower defense, pakliépítős.',
     needs: 'Godot 4.8 (.NET), .NET 10 SDK és alapszintű C#.',
     download: 'a kész Godot-projektek is, egy zipben',
   },
