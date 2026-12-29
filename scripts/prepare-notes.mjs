@@ -62,12 +62,18 @@ async function convertImages(dir, slug, text) {
 async function findGames(dir, { repo, games }, tag) {
   const listed = [...readFileSync(join(dir, games), 'utf8').matchAll(/^ {4}"[^"]+": \("(\w+)", "([^"]+)"/gm)];
   if (!listed.length) throw new Error(`${repo}: nincs játék a ${games} fájlban`);
+  // Ha egy játék nem változott, a javítókiadásban a korábbi változat zipje van, a régi verziószámmal a nevében.
+  const versions = [...readFileSync(join(dir, 'CHANGELOG.md'), 'utf8').matchAll(/^## \[(\d[\d.]*)\]/gm)].map(([, v]) => `v${v}`);
+  const names = [tag, ...versions.slice(versions.indexOf(tag) + 1)];
   const found = await Promise.all(listed.map(async ([, file, title]) => {
-    const url = `${github}/${repo}/releases/download/${tag}/${file}-${tag}-win-x64.zip`;
-    const response = await fetch(url);
-    await response.body?.cancel();
-    if (!response.ok) console.warn(`${repo}: nem tölthető le (${response.status}): ${url}`);
-    return response.ok && { title, url, size: Math.round(response.headers.get('content-length') / 1e6) };
+    for (const name of names) {
+      const url = `${github}/${repo}/releases/download/${tag}/${file}-${name}-win-x64.zip`;
+      const response = await fetch(url);
+      await response.body?.cancel();
+      if (response.ok) return { title, url, size: Math.round(response.headers.get('content-length') / 1e6) };
+    }
+    console.warn(`${repo}: a ${tag} kiadásnál nincs letölthető zip: ${file}`);
+    return null;
   }));
   return found.filter(Boolean);
 }
