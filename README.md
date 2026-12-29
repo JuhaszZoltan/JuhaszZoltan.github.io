@@ -14,7 +14,7 @@ npm run build           # a kész oldal a dist mappában, kereshetően
 npm run check           # belső linkek, képek, címsorok, helykitöltők
 ```
 
-A félkész oldalak listája a `notes.config.mjs` végén áll (`unfinishedPages`). Ezek és a `draft: true` jelölésű blogbejegyzések csak `SHOW_DRAFTS=1` környezeti változóval készülnek el, a nyilvános oldalon a menüpontjuk szürke.
+A félkész oldalak listája a `notes.config.mjs` végén áll (`unfinishedPages`). Ezek és a `draft: true` jelölésű blogbejegyzések csak `SHOW_DRAFTS=1` környezeti változóval készülnek el (egy-egy oldal: `SHOW_DRAFTS=paths`), a nyilvános oldalon a menüpontjuk szürke.
 
 ## Közzététel
 
@@ -34,6 +34,8 @@ A `.github/workflows/publish.yml` minden push után és naponta egyszer újraép
 | a mintajáték linkjei és a tervdokumentuma (GDD) | `notes.config.mjs` (`project`), `src/pages/notes/[note]/gdd.astro` |
 | a letölthető játékok listája és méretük | `notes.config.mjs` (`games`), `scripts/prepare-notes.mjs` (`findGames`); ami nincs fent a kiadásnál, kimarad |
 | a mermaid-ábrák színe, betűje | `scripts/diagrams.mjs`; az elhelyezésük: `src/styles/site.css` (`.diagram`) |
+| interaktív gyakorlófeladatot írni vagy javítani | `src/exercises/`, a formátum: [`src/exercises/README.md`](src/exercises/README.md); próba: `npm run build-practice`, `npm run check-exercises` |
+| a gyakorlók szerkesztője, futtatása, ellenőrzése | `src/practice/`, a kinézete: `src/styles/practice.css` |
 | melyik fájlnévből lesz link a GitHubra | `src/lib/notes.mjs` (`fileUrl`); a célokat a `check` ellenőrzi |
 
 ## Licenc

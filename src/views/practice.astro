@@ -1,0 +1,45 @@
+---
+import Base from '../layouts/Base.astro';
+import '../styles/practice.css';
+import { loadPractice } from '../lib/practice.mjs';
+
+const subjects = await loadPractice();
+---
+<Base title="Gyakorlók" description="Böngészőben futtatható, magát ellenőrző Python-, SQL-, JavaScript-, HTML- és CSS-feladatok a jegyzetekhez." paper current="practice">
+<main class="wrap sheet practice-home">
+  <h1>Gyakorlók</h1>
+  <p class="lead">Rövid feladatok a jegyzetek fejezeteihez. A kódodat itt írod meg és itt futtatod, telepítés nélkül, és rögtön megtudod, sikerült-e.</p>
+  <ul class="plain-list subjects">
+    {subjects.map((s) => (
+      <li style={`--note:${s.note.color};--on-note:${s.note.onColor}`}>
+        <a href={s.url}>
+          <b>{s.title}</b>
+          <span>{s.intro}</span>
+          <span class="progress" data-progress={s.ids}><progress max={s.exercises.length} value="0" aria-label={`${s.title}: megoldott feladatok`}></progress><span>{s.exercises.length} feladat</span></span>
+        </a>
+      </li>
+    ))}
+  </ul>
+  <div class="columns">
+    <section>
+      <h2>Hogyan működik?</h2>
+      <p>A <b>Futtatás</b> megmutatja, mit csinál a kódod. Az <b>Ellenőrzés</b> több próbán is végigviszi, és megmondja, mi tér el.</p>
+      <p>Ha elakadsz, kérj tippet: egyesével nyílnak meg, a gyengébbtől az erősebbig. Minden feladatnál ott a link a jegyzetnek arra a részére, amelyikből megoldható.</p>
+    </section>
+    <section>
+      <h2>Hol marad meg?</h2>
+      <p>A kódod és a haladásod csak ebben a böngészőben van meg, senki más nem látja. Másik gépen vagy a böngésző adatainak törlése után elölről indul.</p>
+      <p data-clear-progress hidden><button type="button" class="quiet">Haladás törlése</button></p>
+    </section>
+    <section>
+      <h2>Mi fut a háttérben?</h2>
+      <p><a href="https://pyodide.org/">Pyodide</a> (CPython a böngészőben, MPL 2.0 és PSF licenc), <a href="https://sql.js.org/">sql.js</a> (MIT) az <a href="https://www.sqlite.org/">SQLite</a> adatbázis-kezelővel (közkincs), <a href="https://codemirror.net/">CodeMirror</a> és <a href="https://github.com/acornjs/acorn">Acorn</a> (MIT).</p>
+      <p>Minden erről az oldalról töltődik le, és csak akkor, amikor elindítod.</p>
+    </section>
+  </div>
+</main>
+<script is:inline type="module">
+import { start } from '/practice-engine/main.js';
+start();
+</script>
+</Base>

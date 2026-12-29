@@ -3,3 +3,4 @@ dist/
 .astro/
 .notes/
 public/media/
+public/practice-engine/

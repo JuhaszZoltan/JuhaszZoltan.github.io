@@ -1,5 +1,7 @@
 ---
 import Base from '../../../layouts/Base.astro';
+import { SUBJECTS } from '../../../lib/exercises.mjs';
+import { isOpen } from '../../../lib/unfinished.mjs';
 import { formatDate, notes, renderText } from '../../../lib/notes.mjs';
 
 export const getStaticPaths = () => notes.map((note) => ({ params: { note: note.slug }, props: { note } }));
@@ -10,6 +12,7 @@ for (const chapter of note.chapters) {
   groups.at(-1).chapters.push(chapter);
 }
 const { project } = note;
+const practice = isOpen('practice') && Object.entries(SUBJECTS).find(([, s]) => s.note === note.slug)?.[0];
 const extra = (list) => (note.route && !list.some((c) => note.route.includes(c.slug)) ? '' : undefined);
 ---
 <Base title={note.title} description={note.summary} note={note} paper>
@@ -20,6 +23,7 @@ const extra = (list) => (note.route && !list.some((c) => note.route.includes(c.s
     <div class="buttons">
       <a class="button first" href={note.chapters[0].url}>Kezdem az elején</a>
       <a class="button" href={note.pdfUrl}>PDF, {note.pdfVolumes && `${note.pdfVolumes} kötet, `}{note.pdfPages} oldal</a>
+      {practice && <a class="button" href={`/practice/${practice}/`}>Gyakorlók</a>}
       {project && (project.playUrl
         ? <a class="button" href={project.playUrl}>Játék</a>
         : <span class="button waiting">Játék (hamarosan)</span>)}

@@ -2,9 +2,10 @@
 import '../styles/site.css';
 import PageLink from '../components/PageLink.astro';
 import { notes } from '../lib/notes.mjs';
+import { isOpen } from '../lib/unfinished.mjs';
 
 const { title, description, note = null, reader = null, current = '', paper = false } = Astro.props;
-const MENU = [['updates', 'Frissítések'], ['faq', 'GYIK'], ['blog', 'Blog'], ['about', 'Bemutatkozás']];
+const MENU = [...(isOpen('practice') ? [['practice', 'Gyakorlók']] : []), ['updates', 'Frissítések'], ['faq', 'GYIK'], ['blog', 'Blog'], ['about', 'Bemutatkozás']];
 const fullTitle = title === 'Juhász Zoltán' ? 'Juhász Zoltán: programozásjegyzetek' : `${title} · Juhász Zoltán`;
 const style = note && `--note:${note.color};--on-note:${note.onColor};--accent:${note.accent};--accent-dark:${note.accentDark}`;
 ---

@@ -1,0 +1,48 @@
+---
+import Base from '../../../layouts/Base.astro';
+import '../../../styles/practice.css';
+import { clientData, LEVELS, loadPractice } from '../../../lib/practice.mjs';
+import { isOpen } from '../../../lib/unfinished.mjs';
+
+export const getStaticPaths = async () => (isOpen('practice') ? await loadPractice() : []).flatMap((s) => s.exercises.map((e) => ({ params: { subject: s.subject, exercise: e.slug }, props: { s, e } })));
+const { s, e } = Astro.props;
+const data = JSON.stringify(clientData(e, s.note)).replaceAll('<', '\\u003C');
+const issue = `${s.note.repoUrl}/issues/new?title=${encodeURIComponent(`Gyakorló, ${e.title}: `)}`;
+---
+<Base title={`${e.title} · ${s.title}`} description={`Böngészőben megoldható feladat: ${e.title} (${s.title}, ${LEVELS[e.level]}).`} note={s.note} paper>
+<main class="exercise" data-practice={e.id}>
+  <div class="task">
+    <p class="crumb"><a href="/practice/">Gyakorlók</a> <span aria-hidden="true">/</span> <a href={s.url}>{s.title}</a></p>
+    <h1>{e.title}</h1>
+    <p class="facts-line">{LEVELS[e.level]} · <a href={e.learn.url}>{e.learn.label}</a></p>
+    <div class="text" set:html={e.textHtml} />
+    {e.given.map((g) => <details class="given"><summary>{g.name}</summary><div class="text" set:html={g.html} /></details>)}
+    {e.tables && (
+      <details class="given">
+        <summary>Az adatbázis táblái</summary>
+        {e.tables.map((t) => (
+          <div class="schema">
+            <h3><code>{t.name}</code> <small>{t.count} sor</small></h3>
+            <div class="scroll" tabindex="0" role="region" aria-label={`A ${t.name} tábla első sorai`}><table>
+              <thead><tr>{t.columns.map((c) => <th scope="col">{c.name}{c.key && <small>kulcs</small>}{c.foreign && <small>→ {c.foreign}</small>}</th>)}</tr></thead>
+              <tbody>{t.sample.map((row) => <tr>{row.map((v) => <td class={v === null ? 'null' : undefined}>{v === null ? 'NULL' : String(v)}</td>)}</tr>)}</tbody>
+            </table></div>
+          </div>
+        ))}
+      </details>
+    )}
+  </div>
+  <section class="desk" aria-label="Szerkesztő"><noscript><p>A gyakorláshoz engedélyezd a JavaScriptet.</p></noscript></section>
+  <section class="hints" aria-label="Tippek"></section>
+  <nav class="pager" aria-label="Lapozás">
+    {e.prev && <a href={e.prev.url}>Előző: {e.prev.title}</a>}
+    {e.next && <a class="next" href={e.next.url}>Következő: {e.next.title}</a>}
+  </nav>
+  <p class="report">Hibát találtál ebben a feladatban? <a href={issue}>Jelezd a GitHubon</a>.</p>
+  <script is:inline type="application/json" set:html={data} />
+</main>
+<script is:inline type="module">
+import { start } from '/practice-engine/main.js';
+start();
+</script>
+</Base>

@@ -1,0 +1,35 @@
+---
+import Base from '../../../layouts/Base.astro';
+import '../../../styles/practice.css';
+import { chapterLabel } from '../../../lib/notes.mjs';
+import { LEVELS, loadPractice } from '../../../lib/practice.mjs';
+import { isOpen } from '../../../lib/unfinished.mjs';
+
+export const getStaticPaths = async () => (isOpen('practice') ? await loadPractice() : []).map((s) => ({ params: { subject: s.subject }, props: { s } }));
+const { s } = Astro.props;
+---
+<Base title={`${s.title}: gyakorlók`} description={`Böngészőben futtatható, magát ellenőrző feladatok: ${s.title}.`} note={s.note} paper>
+<div class="masthead practice-head">
+  <div class="wrap">
+    <p class="crumb"><a href="/practice/">Gyakorlók</a></p>
+    <h1>{s.title}</h1>
+    <p>{s.intro}</p>
+    <p class="progress" data-progress={s.ids}><progress max={s.exercises.length} value="0" aria-label="Megoldott feladatok"></progress><span>{s.exercises.length} feladat</span></p>
+  </div>
+</div>
+<main class="wrap practice-list">
+  {s.chapters.map(({ chapter, exercises }) => (
+    <section class="part">
+      <h2>{chapterLabel(chapter)}</h2>
+      <p class="learn"><a href={chapter.url}>A fejezet a jegyzetben</a></p>
+      <ul class="plain-list rows">
+        {exercises.map((e) => <li data-exercise={e.id}><a href={e.url}><span class="title">{e.title}</span><span class="state"></span><span class="level-name">{LEVELS[e.level]}</span></a></li>)}
+      </ul>
+    </section>
+  ))}
+</main>
+<script is:inline type="module">
+import { start } from '/practice-engine/main.js';
+start();
+</script>
+</Base>
