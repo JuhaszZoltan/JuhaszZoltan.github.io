@@ -227,6 +227,8 @@ export const info = JSON.parse(readFileSync(infoFile, 'utf8'));
 
 export const notes = config.map((settings) => loadNote(settings, info[settings.slug]));
 export const releases = notes.flatMap((n) => n.releases).sort((a, b) => b.date.localeCompare(a.date));
+/** Egy jegyzet színei CSS-változókként. */
+export const noteColors = (note, end = '') => [['note', note.color], ['on-note', note.onColor], ['accent', note.accent], ['accent-dark', note.accentDark]].map(([name, value]) => `--${name}:${value}${end}`).join(';');
 
 const internal = Object.fromEntries(notes.map((n) => [n.repoUrl, n.url]));
 

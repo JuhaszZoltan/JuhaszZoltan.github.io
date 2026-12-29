@@ -4,6 +4,7 @@ import '../../../styles/practice.css';
 import '../../../styles/tasks.css';
 import { github, taskBank } from '../../../../notes.config.mjs';
 import { LANGUAGES } from '../../../lib/languages.mjs';
+import { noteColors } from '../../../lib/notes.mjs';
 import { isOpen } from '../../../lib/unfinished.mjs';
 
 export async function getStaticPaths() {
@@ -18,10 +19,13 @@ const { topic, task, to } = Astro.props;
 if (to) return Astro.redirect(to, 301);
 const issue = `${github}/${taskBank.repo}/issues/new?title=${encodeURIComponent(`${task.title}: `)}`;
 const languages = topic.languages.length > 1 ? topic.languages : [];
+// A lap színei a választott nyelv jegyzetéé; a html elem saját stílusát csak az !important írja felül.
+const colors = languages.map((l, i) => `html:has(main[data-shown="${l}"]){${noteColors(topic.taskNotes[i], ' !important')}}`).join('');
 const downloads = [...task.zips.map((z) => ({ ...z, zip: true })), ...task.files];
 ---
 <Base title={`${task.title} · ${topic.title}`} description={task.summary.replaceAll('`', '')} note={topic.note} paper>
 <main class="wrap task-sheet" data-languages={languages.length ? languages.join(' ') : undefined} data-pagefind-body data-pagefind-meta={`note:Feladatbank, ${topic.title}`}>
+  {colors && <style is:inline set:html={colors} />}
   {languages.length > 0 && (
     <script is:inline>
     // Még a kirajzolás előtt: a link nyelve, különben az utoljára választott, különben az első.

@@ -3,7 +3,7 @@ import '../styles/site.css';
 import Brand from '../components/Brand.astro';
 import PageLink from '../components/PageLink.astro';
 import ThemeButton from '../components/ThemeButton.astro';
-import { notes } from '../lib/notes.mjs';
+import { noteColors, notes } from '../lib/notes.mjs';
 import { isOpen } from '../lib/unfinished.mjs';
 
 const { title, description, note = null, reader = null, current = '', paper = false } = Astro.props;
@@ -14,7 +14,7 @@ const MENU = [
   [['faq', 'GYIK'], ['blog', 'Blog'], ['about', 'Rólam']],
 ].map((group) => group.filter(([key]) => !['quiz', 'practice', 'tasks'].includes(key) || isOpen(key))).filter((group) => group.length);
 const fullTitle = title === 'Juhász Zoltán' ? 'Juhász Zoltán: programozásjegyzetek' : `${title} · Juhász Zoltán`;
-const style = note && `--note:${note.color};--on-note:${note.onColor};--accent:${note.accent};--accent-dark:${note.accentDark}`;
+const style = note && noteColors(note);
 ---
 <!doctype html>
 <html lang="hu" style={style}>
