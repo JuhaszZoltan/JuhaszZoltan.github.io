@@ -60,8 +60,8 @@ function readTask(topic, task) {
   const inline = (text) => renderText(notes[0], text).trim().replace(/^<p>([\s\S]*)<\/p>$/, '$1');
   // A sok képet elég egyben felkínálni; egyenként a szövegből tölthetők le.
   const zips = archives.map(({ name, language }) => ({ name: name.replace('files', task.id), url: media + name, size: size(statSync(join('public', media, name)).size), language }));
-  const counts = [...new Set(variants.map(({ id: l }) => files.filter((f) => !f.language || f.language === l).length))].sort((a, b) => a - b);
-  return { ...task, languages, variants, notes: unique(variants.map((v) => v.note)), files: zips.length ? files.filter((f) => !linkedImages.includes(f.name)) : files, fileCount: counts.join('–'), zips, html, summaryHtml: inline(task.summary), url: `/tasks/${path}/` };
+  const counts = [...new Set(variants.map(({ id: l }) => files.filter((f) => !f.language || f.language === l).length))].filter(Boolean).sort((a, b) => a - b);
+  return { ...task, languages, variants, notes: unique(variants.map((v) => v.note)), files: zips.length ? files.filter((f) => !linkedImages.includes(f.name)) : files, fileCount: counts.join('–') || '0', zips, html, summaryHtml: inline(task.summary), url: `/tasks/${path}/` };
 }
 
 /** Egy jegyzet kész vizsgafeladatsorai: a szakaszai, a bevezetőjük csillagai szerint a könnyebbtől a nehezebb felé. */

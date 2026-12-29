@@ -288,7 +288,7 @@ export const taskBank = {
   repo: 'CodingTaskBank',
   notes: { 'programming-basics': 'csharp-console', 'csharp-basics': 'csharp-console', 'csharp-file-reading': 'csharp-console', 'file-reading': 'csharp-console', 'csharp-linq': 'csharp-console', 'csharp-algorithms': 'csharp-console', winforms: 'windows-forms', 'aspnet-api': 'aspnet-web-api', 'aspnet-mvc': 'aspnet-mvc', wpf: 'wpf', maui: 'maui', xunit: 'xunit', python: 'python', sql: 'sql-databases', 'html-css': 'web-basics', 'bootstrap-pages': 'web-basics', javascript: 'javascript', 'js-ts': 'javascript', angular: 'angular' },
   // Amelyik nyelvnek vagy keretrendszernek bármelyik témában saját jegyzete van; a többinél a témáé számít.
-  languageNotes: { python: 'python', wpf: 'wpf', typescript: 'angular' },
+  languageNotes: { python: 'python', wpf: 'wpf', maui: 'maui', typescript: 'angular' },
   // Megszűnt témák, amelyeknek a lapjai máshová kerültek: a régi címük oda irányít.
   moved: { python: { topic: 'programming-basics', language: 'python' }, 'csharp-basics': { topic: 'programming-basics', language: 'csharp' }, 'csharp-file-reading': { topic: 'file-reading', language: 'csharp' } },
   // Jegyzetben álló teljes feladatsorok, amelyekre a lista a végén mutat.

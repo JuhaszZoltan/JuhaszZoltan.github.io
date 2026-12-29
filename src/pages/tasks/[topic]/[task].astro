@@ -24,6 +24,8 @@ const ownNotes = task.notes.length > 1;
 // A lap színei a választott nyelv jegyzetéé; a html elem saját stílusát csak az !important írja felül.
 const colors = ownNotes ? task.variants.map((v) => `html:has(main[data-shown="${v.id}"]){${noteColors(v.note, ' !important')}}`).join('') : '';
 const downloads = [...task.zips.map((z) => ({ ...z, zip: true })), ...task.files];
+// Ha egy változathoz nem tartozik fájl, ott a doboz sem látszik.
+const shared = downloads.some((f) => !f.language);
 ---
 <Base title={`${task.title} · ${topic.title}`} description={task.summary.replaceAll('`', '')} note={task.notes[0]} paper>
 <main class="wrap task-sheet" data-languages={languages.length ? languages.join(' ') : undefined} data-pagefind-body data-pagefind-meta={`note:Feladatbank, ${topic.title}`}>
@@ -52,7 +54,7 @@ const downloads = [...task.zips.map((z) => ({ ...z, zip: true })), ...task.files
     </div>
   )}
   {downloads.length > 0 && (
-    <div class="downloads" data-pagefind-ignore>
+    <div class="downloads" data-language={shared ? undefined : languages.filter((l) => downloads.some((f) => f.language === l)).join(' ')} data-pagefind-ignore>
       <h2>{task.fileCount === '1' ? 'Forrásfájl' : 'Forrásfájlok'}</h2>
       <ul class="plain-list">
         {downloads.map((f) => <li data-language={f.language}><a class="button" href={f.url} download={f.name.split('/').at(-1)}>{f.zip ? 'Minden fájl egyben (zip)' : f.name}</a> <span>{f.size}{f.zip && f.language && <span class="both">, {LANGUAGES[f.language].name}</span>}</span></li>)}
