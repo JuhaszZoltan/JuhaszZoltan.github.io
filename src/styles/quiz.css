@@ -8,7 +8,9 @@
 .quiz .subjects button:enabled:hover b { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 6px; }
 .quiz .subjects .facts { margin-top: auto; font: 650 20px var(--head); }
 .quiz .subjects details { margin-top: 4px; }
-.quiz .subjects table { font-size: 16px; }
+.quiz .subjects table { font-size: 16px; border-collapse: collapse; line-height: 1.4; }
+.quiz .subjects td { padding: 7px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+.quiz .subjects td.number { padding-left: 28px; text-align: right; font-variant-numeric: tabular-nums; }
 .quiz summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; color: var(--link); }
 .quiz summary:hover { text-decoration: underline; }
 .quiz summary::before { content: '+'; width: 22px; font: 700 20px var(--head); }

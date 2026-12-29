@@ -56,7 +56,7 @@ export const notes = [
     title: 'WPF: ablakos programok C#-ban',
     short: '.NET C# – Windows Presentation Foundation',
     main: 'wpf-notes.md',
-    pdfPages: 174,
+    pdfPages: 175,
     color: '#D9D2C3', onColor: '#15202B', accent: '#6B5B34', accentDark: '#D9D2C3',
     summary: 'Asztali programok Windowsra: szerencsesüti, kapukód, aknakereső, a végén adatbázisos filmtár, tesztekkel és kiadással.',
     needs: 'Visual Studio 2026, .NET 10 és alapszintű C#. Windows Forms-előismeret nem kell.',
