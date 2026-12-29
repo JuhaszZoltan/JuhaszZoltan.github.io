@@ -22,6 +22,7 @@ bool valid;
 do
 {
     Console.Write("Hány perc? ");
+    // Olvasd be a választ, és itt adj értéket a valid változónak!
 
 } while (!valid);
 ```

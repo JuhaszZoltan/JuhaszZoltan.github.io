@@ -70,7 +70,7 @@ string level = speed switch
 Console.WriteLine($"Riasztás: {level}");
 ```
 
-Minden 70 fölötti szélre ugyanaz a fokozat jön ki. Az `else` nélküli `if`-ek mind lefutnak, és a későbbi felülírja a korábbit. `else if` kell.
+Minden 120 alatti szélre narancs jön ki. Az `else` nélküli `if`-ek mind lefutnak, és a későbbi felülírja a korábbit. `else if` kell.
 ```csharp
 Console.Write("Széllökés (km/h): ");
 int speed = int.Parse(Console.ReadLine());
@@ -92,4 +92,4 @@ Console.WriteLine($"Riasztás: {level}");
 ```
 
 ## Megjegyzés
-Elágazásnál mindig a határértékeket próbáld ki: a 69, a 70 és a 71 közül legalább kettőt.
+Elágazásnál mindig a határértékeket próbáld ki: a 69-et és a 70-et is.

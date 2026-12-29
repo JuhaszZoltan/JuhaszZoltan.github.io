@@ -11,7 +11,7 @@ Minta (3 óra):
 Fizetendő: 1276,5 Ft
 ```
 
-Futtasd, és olvasd el, melyik sorban mi a baj. A fordító mindig az első hibát mutatja: ha kijavítottad, futtasd újra.
+Futtasd, és olvasd el, melyik sorban mi a baj. Itt egyszerre egy hibát látsz: ha kijavítottad, futtasd újra.
 
 ## Kiindulás
 ```csharp
@@ -45,6 +45,17 @@ test('10 óra', { inputs: [10], output: 'Fizetendő: 4255,0 Ft' });
 ```
 
 ## Tipikus hibák
+A pénz típusa `decimal`, nem `double`; a szám végére `m` kell.
+Minta: `double\s+price`
+```csharp
+double price = 425.5;
+
+Console.Write("Hány órára? ");
+int hours = int.Parse(Console.ReadLine());
+
+Console.WriteLine($"Fizetendő: {hours * price} Ft");
+```
+
 A `decimal` szám végéről hiányzik az `m`. Nélküle a fordító `double` számnak veszi, és azt nem alakítja át magától.
 Minta: `425\.5\s*;`
 ```csharp

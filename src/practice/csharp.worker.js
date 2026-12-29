@@ -76,6 +76,7 @@ const COMPILE_HINTS = {
   CS0019: 'Ezzel a művelettel ez a két típus nem használható. Lehet, hogy az egyik szöveg, vagy decimal és double keveredik.',
   CS0128: 'Ilyen nevű változó már van. A második alkalommal ne írd elé a típust, vagy adj neki másik nevet.',
   CS0136: 'Ilyen nevű változó már van a külső blokkban. Adj neki másik nevet.',
+  CS8510: 'Ide sosem jut el a program: egy korábbi sor már lefedi. Cseréld meg a sorrendet.',
   CS0165: 'A változónak nem minden úton adsz értéket, mielőtt használod. Adj neki kezdőértéket.',
   CS0201: 'Ez a sor önmagában nem csinál semmit. Értékadás, hívás, ++ vagy -- állhat itt.',
   CS0131: 'Az = bal oldalán változónak kell állnia. Összehasonlításhoz == kell.',
@@ -92,7 +93,7 @@ const COMPILE_HINTS = {
   CS0200: 'Ez csak olvasható, nem kaphat új értéket.',
 };
 const RUN_HINTS = {
-  FormatException: 'A szöveget nem lehet számmá alakítani. Tizedesjelnek itt vesszőt gépelj, mint egy magyar beállítású gépen.',
+  FormatException: 'A szöveget nem lehet számmá alakítani. Tizedesjelnek itt vesszőt gépelj, mint egy magyar beállítású gépen. Tört számhoz double.Parse vagy decimal.Parse kell.',
   OverflowException: 'A szám nem fér bele ebbe a típusba.',
   DivideByZeroException: 'Nullával osztasz.',
   IndexOutOfRangeException: 'Nincs ennyiedik elem. Az első indexe 0, az utolsóé Length - 1.',

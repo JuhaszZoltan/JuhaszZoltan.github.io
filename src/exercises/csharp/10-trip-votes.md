@@ -3,7 +3,7 @@ title: Szavazás
 chapter: 3.7
 level: 3
 ---
-Az osztály arról szavaz, hová menjen kirándulni. Kérj be **úti célokat** üres sorig, és számold meg egy szótárban, melyik hány szavazatot kapott. Írd ki őket az első szavazat sorrendjében, végül a szavazatok számát.
+Az osztály arról szavaz, hová menjen kirándulni. Kérj be **úti célokat** üres sorig, és számold meg egy szótárban, melyik hány szavazatot kapott. Járd be a szótárat, és írd ki őket, végül a szavazatok számát.
 
 Minta (`Tihany`, `Eger`, `Tihany`, majd üres sor):
 
@@ -97,7 +97,7 @@ foreach (KeyValuePair<string, int> item in votes)
 Console.WriteLine($"Összesen: {total} szavazat");
 ```
 
-A második szavazatnál megállt a program: az `Add` csak új kulcsot tud felvenni. Ha a cél már benne van, az értékét növeld.
+Az ugyanarra a célra adott második szavazatnál megállt a program: az `Add` csak új kulcsot tud felvenni. Ha a cél már benne van, az értékét növeld.
 Minta: `^(?![\s\S]*ContainsKey)[\s\S]*\.Add\(`
 ```csharp
 Dictionary<string, int> votes = [];
@@ -179,4 +179,4 @@ Console.WriteLine($"Összesen: {total} szavazat");
 ```
 
 ## Megjegyzés
-A `var` helyett itt kiírtuk a bejárt elem típusát: `KeyValuePair<string, int>`. A 12. fejezet a LINQ `GroupBy` metódusával egyetlen kifejezésben oldja meg ugyanezt.
+A `var` helyett itt kiírtuk a bejárt elem típusát: `KeyValuePair<string, int>`. A 16. fejezet a LINQ `GroupBy` metódusával egyetlen kifejezésben oldja meg ugyanezt. A célok itt a felvételük sorrendjében jönnek, de erre ne építs: a szótár nem ígér sorrendet.

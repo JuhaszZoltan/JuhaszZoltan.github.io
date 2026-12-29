@@ -129,4 +129,4 @@ for (int row = 1; row <= columns; row++)
 ```
 
 ## Megjegyzés
-A sorok végén álló szóköz itt nem számít hibának. A vizsgán sem látszik, de a 3. fejezet `string.Join` metódusával el is kerülhető.
+A sorok végén álló szóköz itt nem számít hibának. A képernyőn nem látszik, de a 3. fejezet `string.Join` metódusával el is kerülhető.
