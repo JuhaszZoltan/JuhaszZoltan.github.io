@@ -143,7 +143,7 @@ export const notes = [
     main: 'aspnet-mvc-notes.md',
     part: 'I. rész',
     extras: { file: 'aspnet-mvc-notes-part-2.md', prefix: '', part: 'II. rész: ami a munkahelyen vár', lead: 'A II. részről' },
-    pdfPages: 342,
+    pdfPages: 364,
     pdfVolumes: 2,
     color: '#B02A4C', onColor: '#FFFFFF', accent: '#B02A4C', accentDark: '#F5A3B7',
     summary: 'Teljes webalkalmazás egy kézművesháznak az első oldaltól a közzétételig, majd tovább a webáruházig és az üzemeltetésig.',
