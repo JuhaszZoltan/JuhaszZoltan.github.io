@@ -155,11 +155,11 @@ async function prepareTasks() {
       const path = `${topic.id}/${task.id}`, from = join(dir, path), to = join('public', 'media', 'tasks', path);
       if (!existsSync(join(from, 'README.md'))) continue;
       info.tasks.images[path] = await convertImages(from, `tasks/${path}`, readFileSync(join(from, 'README.md'), 'utf8'));
-      const { sources, linkedImages, archive } = taskFiles(from, readFileSync(join(from, 'README.md'), 'utf8'));
+      const { sources, linkedImages, archives } = taskFiles(from, readFileSync(join(from, 'README.md'), 'utf8'), topic.languages);
       if (linkedImages.length) mkdirSync(join(to, 'images'), { recursive: true });
       for (const name of [...sources, ...linkedImages]) copyFileSync(join(from, name), join(to, name));
       // Egyben is letölthető, a mappákkal együtt: így a kiinduló oldal rögtön megtalálja a képeit.
-      if (archive) execFileSync('zip', ['-q', '-X', archive, ...sources, ...linkedImages], { cwd: to });
+      for (const { name, files } of archives) execFileSync('zip', ['-q', '-X', name, ...files], { cwd: to });
     }
   }
 }

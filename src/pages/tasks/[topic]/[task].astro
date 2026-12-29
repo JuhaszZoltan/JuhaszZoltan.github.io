@@ -3,26 +3,51 @@ import Base from '../../../layouts/Base.astro';
 import '../../../styles/practice.css';
 import '../../../styles/tasks.css';
 import { github, taskBank } from '../../../../notes.config.mjs';
+import { LANGUAGES } from '../../../lib/languages.mjs';
 import { isOpen } from '../../../lib/unfinished.mjs';
 
-export const getStaticPaths = async () => (isOpen('tasks') ? (await import('../../../lib/tasks.mjs')).loadTasks() : []).filter((t) => !t.fromNote)
-  .flatMap((topic) => topic.tasks.map((task) => ({ params: { topic: topic.id, task: task.id }, props: { topic, task } })));
-const { topic, task } = Astro.props;
+export async function getStaticPaths() {
+  if (!isOpen('tasks')) return [];
+  const { loadTasks, movedTasks } = await import('../../../lib/tasks.mjs');
+  return [
+    ...loadTasks().filter((t) => !t.fromNote).flatMap((topic) => topic.tasks.map((task) => ({ params: { topic: topic.id, task: task.id }, props: { topic, task } }))),
+    ...movedTasks().map(({ topic, task, to }) => ({ params: { topic, task }, props: { to } })),
+  ];
+}
+const { topic, task, to } = Astro.props;
+if (to) return Astro.redirect(to, 301);
 const issue = `${github}/${taskBank.repo}/issues/new?title=${encodeURIComponent(`${task.title}: `)}`;
+const languages = topic.languages.length > 1 ? topic.languages : [];
+const downloads = [...task.zips.map((z) => ({ ...z, zip: true })), ...task.files];
 ---
 <Base title={`${task.title} · ${topic.title}`} description={task.summary.replaceAll('`', '')} note={topic.note} paper>
-<main class="wrap task-sheet" data-pagefind-body data-pagefind-meta={`note:Feladatbank, ${topic.title}`}>
-  {/* A kereső szűrőjében a feladatbanknál és a témához való jegyzetnél is megjelenik. */}
+<main class="wrap task-sheet" data-languages={languages.length ? languages.join(' ') : undefined} data-pagefind-body data-pagefind-meta={`note:Feladatbank, ${topic.title}`}>
+  {languages.length > 0 && (
+    <script is:inline>
+    // Még a kirajzolás előtt: a link nyelve, különben az utoljára választott, különben az első.
+    (() => {
+      const main = document.currentScript.parentElement, all = main.dataset.languages.split(' ');
+      let saved = null;
+      try { saved = localStorage.getItem('task-language'); } catch { /* privát mód */ }
+      main.dataset.shown = [new URLSearchParams(location.search).get('lang'), saved].find((l) => all.includes(l)) ?? all[0];
+    })();
+    </script>
+  )}
+  {/* A kereső szűrőjében a feladatbanknál és a témához való jegyzeteknél is megjelenik. */}
   <p class="crumb" data-pagefind-ignore data-pagefind-filter="note:Feladatbank"><a href="/tasks/">Feladatbank</a> <span aria-hidden="true">/</span> <a href={`/tasks/#${topic.id}`}>{topic.title}</a></p>
-  <h1 data-pagefind-weight="4" data-note={topic.note?.short} data-pagefind-filter={topic.note && 'note[data-note]'}>{task.title}</h1>
+  <h1 data-pagefind-weight="4">{task.title}</h1>
   <p class="lead" set:html={task.summaryHtml} />
-  <p class="facts-line">{task.level}, {task.time}</p>
-  {(task.files.length > 0 || task.zip) && (
+  <p class="facts-line" data-pagefind-ignore>{task.level}, {task.time}{topic.taskNotes.map((n, i) => <span data-language={languages[i]}> · <a href={n.url} data-note={n.short} data-pagefind-filter="note[data-note]">{n.title}</a></span>)}</p>
+  {languages.length > 0 && (
+    <div class="choice language-switch" role="group" aria-label="Melyik nyelven oldod meg?" data-pagefind-ignore hidden>
+      {languages.map((l) => <button type="button" data-choose={l} aria-pressed="false">{LANGUAGES[l].name}</button>)}
+    </div>
+  )}
+  {downloads.length > 0 && (
     <div class="downloads" data-pagefind-ignore>
-      <h2>{task.files.length > 1 || task.zip ? 'Forrásfájlok' : 'Forrásfájl'}</h2>
+      <h2>{downloads.length > 1 ? 'Forrásfájlok' : 'Forrásfájl'}</h2>
       <ul class="plain-list">
-        {task.zip && <li><a class="button first" href={task.zip.url} download={task.zip.name}>Minden fájl egyben (zip)</a> <span>{task.zip.size}</span></li>}
-        {task.files.map((f) => <li><a class="button" href={f.url} download={f.name.split('/').at(-1)}>{f.name}</a> <span>{f.size}</span></li>)}
+        {downloads.map((f) => <li data-language={f.language}><a class="button" href={f.url} download={f.name.split('/').at(-1)}>{f.zip ? 'Minden fájl egyben (zip)' : f.name}</a> <span>{f.size}{f.zip && f.language && <span class="both">, {LANGUAGES[f.language].name}</span>}</span></li>)}
       </ul>
     </div>
   )}
@@ -34,3 +59,22 @@ const issue = `${github}/${taskBank.repo}/issues/new?title=${encodeURIComponent(
   <p class="report" data-pagefind-ignore>Hibát találtál ebben a feladatban? <a href={issue}>Jelezd a GitHubon</a>.</p>
 </main>
 </Base>
+<script>
+const main = document.querySelector<HTMLElement>('main[data-shown]');
+const choice = main?.querySelector<HTMLElement>('.language-switch');
+if (main && choice) {
+  const buttons = [...choice.querySelectorAll('button')];
+  const show = () => { for (const b of buttons) b.setAttribute('aria-pressed', String(b.dataset.choose === main.dataset.shown)); };
+  for (const b of buttons) {
+    b.addEventListener('click', () => {
+      main.dataset.shown = b.dataset.choose;
+      show();
+      try { localStorage.setItem('task-language', b.dataset.choose!); } catch { /* privát mód */ }
+      // A cím megosztható: ugyanezen a nyelven nyílik meg.
+      history.replaceState(history.state, '', `?lang=${b.dataset.choose}${location.hash}`);
+    });
+  }
+  show();
+  choice.hidden = false;
+}
+</script>

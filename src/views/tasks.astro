@@ -2,32 +2,43 @@
 import Base from '../layouts/Base.astro';
 import '../styles/practice.css';
 import '../styles/tasks.css';
+import { LANGUAGES } from '../lib/languages.mjs';
 import { LEVELS, loadTasks } from '../lib/tasks.mjs';
 import { isOpen } from '../lib/unfinished.mjs';
 
 const topics = loadTasks();
 const levelOf = (topic, task) => task.level ?? topic.level;
-const levels = LEVELS.map((l) => ({ ...l, count: topics.reduce((n, t) => n + t.tasks.filter((x) => levelOf(t, x) === l.name).length, 0) }));
+const levels = LEVELS.filter((l) => topics.some((t) => t.tasks.some((x) => levelOf(t, x) === l.name)));
+const languages = Object.entries(LANGUAGES).filter(([id]) => topics.some((t) => t.languages.includes(id)));
 ---
 <Base title="Feladatbank" description="Nagyobb programozási feladatok témánként, letölthető forrásfájlokkal: C#, Windows Forms, ASP.NET Core Web API, Python." paper current="tasks">
 <main class="wrap sheet tasks">
   <h1>Feladatbank</h1>
   <p class="lead">Nagyobb feladatok, amelyeket a saját gépeden, a saját fejlesztőkörnyezetedben oldasz meg. Témánként a könnyebbtől haladnak a nehezebb felé. Ahol kell hozzájuk adatfájl vagy szkript, azt itt letöltheted.</p>
   <nav class="topic-links" aria-label="Témák">{topics.map((t) => <a href={`#${t.id}`}>{t.title}</a>)}</nav>
-  <div class="level-filter" role="group" aria-label="Szűrés szint szerint" hidden>
-    <button type="button" data-level="" aria-pressed="true">Minden szint</button>
-    {levels.filter((l) => l.count).map((l) => <button type="button" data-level={l.name} aria-pressed="false">{l.name} <span>{l.count}</span></button>)}
+  <div class="filters" hidden>
+    {languages.length > 1 && (
+      <div class="choice" role="group" aria-label="Szűrés nyelv szerint" data-filter="lang">
+        <button type="button" value="" aria-pressed="true">Minden nyelv</button>
+        {languages.map(([id, l]) => <button type="button" value={id} aria-pressed="false">{l.name} <span></span></button>)}
+      </div>
+    )}
+    <div class="choice" role="group" aria-label="Szűrés szint szerint" data-filter="level">
+      <button type="button" value="" aria-pressed="true">Minden szint</button>
+      {levels.map((l) => <button type="button" value={l.name} aria-pressed="false">{l.name} <span></span></button>)}
+    </div>
+    <p class="nothing" role="status" hidden>Ilyen feladat még nincs.</p>
   </div>
   {topics.map((t) => (
     <section class="topic" id={t.id} style={t.note && `--note:${t.note.color}`}>
       <h2>{t.title}</h2>
-      <p>{t.description}{t.note && !t.fromNote && <Fragment> A témához való jegyzet: <a href={t.note.url}>{t.note.title}</a>.</Fragment>}</p>
+      <p>{t.description}{t.taskNotes.length > 0 && <Fragment> A témához való jegyzet{t.taskNotes.length > 1 && 'ek'}: {t.taskNotes.map((n, i) => <Fragment>{i > 0 && ', '}<a href={n.url}>{n.title}</a></Fragment>)}.</Fragment>}</p>
       <ul class:list={['plain-list', t.fromNote && 'compact']}>
         {t.tasks.map((x) => (
-          <li data-level={levelOf(t, x)}>
+          <li data-level={levelOf(t, x)} data-lang={t.languages.join(' ')}>
             <h3><a href={x.url}>{x.title}</a></h3>
             {x.summaryHtml && <p set:html={x.summaryHtml} />}
-            {x.level && <p class="facts-line">{x.level}, {x.time}{x.fileCount > 0 && `, ${x.fileCount} forrásfájl`}</p>}
+            {x.level && <p class="facts-line">{x.level}, {x.time}{x.fileCount !== '0' && `, ${x.fileCount} forrásfájl`}</p>}
           </li>
         ))}
       </ul>
@@ -36,7 +47,7 @@ const levels = LEVELS.map((l) => ({ ...l, count: topics.reduce((n, t) => n + t.t
   <div class="columns">
     <section>
       <h2>Mit jelent a szint?</h2>
-      <ul class="plain-list links">{levels.filter((l) => l.count).map((l) => <li><b>{l.name[0].toUpperCase() + l.name.slice(1)}:</b> {l.text}</li>)}</ul>
+      <ul class="plain-list links">{levels.map((l) => <li><b>{l.name[0].toUpperCase() + l.name.slice(1)}:</b> {l.text}</li>)}</ul>
       <p>Az idő becslés, nem határidő.</p>
     </section>
     <section>
@@ -53,18 +64,49 @@ const levels = LEVELS.map((l) => ({ ...l, count: topics.reduce((n, t) => n + t.t
 </main>
 </Base>
 <script>
-// Szűrés szint szerint: a nem illő feladat, az üresen maradt téma és a rá mutató link eltűnik.
-const filter = document.querySelector('.level-filter');
-const buttons = [...filter.querySelectorAll('button')];
-const choose = (level) => {
-  for (const b of buttons) b.setAttribute('aria-pressed', String(b.dataset.level === level));
-  for (const topic of document.querySelectorAll('.topic')) {
-    const tasks = [...topic.querySelectorAll('li')];
-    for (const task of tasks) task.hidden = level !== '' && task.dataset.level !== level;
-    topic.hidden = tasks.every((task) => task.hidden);
-    document.querySelector(`.topic-links a[href="#${topic.id}"]`).hidden = topic.hidden;
+// Szűrés nyelv és szint szerint: a nem illő feladat, az üresen maradt téma és a rá mutató link eltűnik. A cím megosztható (?lang=csharp&level=kezdő).
+const filters = document.querySelector<HTMLElement>('.filters')!;
+const groups = [...filters.querySelectorAll<HTMLElement>('[data-filter]')];
+const tasks = [...document.querySelectorAll<HTMLElement>('.topic li')];
+const chosen: Record<string, string> = {};
+const fits = (task: HTMLElement, name: string, value: string) => value === '' || (task.dataset[name] ?? '').split(' ').includes(value);
+
+function show() {
+  for (const task of tasks) {
+    task.hidden = !Object.entries(chosen).every(([name, value]) => fits(task, name, value));
+    // A több nyelven megoldható lap a választott nyelven nyíljon meg.
+    const link = task.querySelector('a')!, all = task.dataset.lang!.split(' ');
+    if (all.length > 1) link.search = all.includes(chosen.lang) ? `?lang=${chosen.lang}` : '';
   }
-};
-for (const b of buttons) b.addEventListener('click', () => choose(b.dataset.level));
-filter.hidden = false;
+  for (const topic of document.querySelectorAll<HTMLElement>('.topic')) {
+    topic.hidden = [...topic.querySelectorAll<HTMLElement>('li')].every((task) => task.hidden);
+    document.querySelector<HTMLElement>(`.topic-links a[href="#${topic.id}"]`)!.hidden = topic.hidden;
+  }
+  // A gomb száma azt mutatja, hány feladat maradna vele, a másik szűrő mellett.
+  for (const group of groups) {
+    const name = group.dataset.filter!;
+    for (const b of group.querySelectorAll('button')) {
+      b.setAttribute('aria-pressed', String(b.value === chosen[name]));
+      const count = b.querySelector('span');
+      if (count) count.textContent = String(tasks.filter((task) => fits(task, name, b.value) && Object.entries(chosen).every(([n, v]) => n === name || fits(task, n, v))).length);
+    }
+  }
+  filters.querySelector<HTMLElement>('.nothing')!.hidden = tasks.some((task) => !task.hidden);
+}
+const query = new URLSearchParams(location.search);
+for (const group of groups) {
+  const name = group.dataset.filter!, buttons = [...group.querySelectorAll('button')];
+  chosen[name] = buttons.find((b) => b.value === query.get(name))?.value ?? '';
+  for (const b of buttons) {
+    b.addEventListener('click', () => {
+      chosen[name] = b.value;
+      if (name === 'lang' && b.value) try { localStorage.setItem('task-language', b.value); } catch { /* privát mód */ }
+      const now = new URLSearchParams(Object.entries(chosen).filter(([, value]) => value)).toString();
+      history.replaceState(history.state, '', (now ? `?${now}` : location.pathname) + location.hash);
+      show();
+    });
+  }
+}
+show();
+filters.hidden = false;
 </script>

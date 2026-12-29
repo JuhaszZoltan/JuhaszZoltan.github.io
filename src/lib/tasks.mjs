@@ -3,6 +3,7 @@ import { existsSync, readFileSync, statSync } from 'node:fs';
 import { extname, join, posix } from 'node:path';
 import { taskBank } from '../../notes.config.mjs';
 import { renderMarkdown } from './markdown.mjs';
+import { LANGUAGES, languageOf, markLanguages } from './languages.mjs';
 import { taskFiles } from './task-files.mjs';
 import { info, notes, renderText } from './notes.mjs';
 import { banks, reportErrors } from './unfinished.mjs';
@@ -26,9 +27,9 @@ function readTask(topic, task) {
   const body = source.replace(/^# .+\n+(?:\*\*.+\*\* Ajánlott idő: .+\n)?/, '');
   if (body === source) throw new Error('a lap nem címmel kezdődik');
   const media = `/media/tasks/${path}/`;
-  const { sources, linkedImages, archive } = taskFiles(join(dir, path), source);
+  const { sources, linkedImages, archives } = taskFiles(join(dir, path), source, topic.languages);
   const files = [...sources, ...linkedImages]
-    .map((name) => ({ name, url: media + name, size: size(statSync(join(dir, path, name)).size), kind: extname(name).slice(1) }));
+    .map((name) => ({ name, url: media + name, size: size(statSync(join(dir, path, name)).size), kind: extname(name).slice(1), language: topic.languages.length > 1 ? languageOf(name, topic.languages) : undefined }));
   const linked = new Set();
   const resolveLink = (href) => {
     if (/^([a-z]+:|#)/i.test(href)) return notes.find((n) => n.repoUrl === href.replace(/\/$/, ''))?.url ?? href;
@@ -40,14 +41,15 @@ function readTask(topic, task) {
     linked.add(file.name);
     return file.url;
   };
-  const html = renderMarkdown(body, { images: info.tasks?.images[path] ?? {}, resolveLink, title: task.title, shift: 0 });
+  const html = renderMarkdown(topic.languages.length > 1 ? markLanguages(body) : body, { images: info.tasks?.images[path] ?? {}, resolveLink, title: task.title, shift: 0 });
   // A topics.json-ban álló, de a szövegből nem hivatkozott fájl elírt linkre utal.
   const missing = files.filter((f) => !linked.has(f.name)).map((f) => f.name);
   if (missing.length) throw new Error(`a szövegben nincs (ép) link erre: ${missing.join(', ')}`);
   const inline = (text) => renderText(notes[0], text).trim().replace(/^<p>([\s\S]*)<\/p>$/, '$1');
   // A sok képet elég egyben felkínálni; egyenként a szövegből tölthetők le.
-  const zip = archive && { name: `${task.id}.zip`, url: media + archive, size: size(statSync(join('public', media, archive)).size) };
-  return { ...task, files: zip ? files.filter((f) => !linkedImages.includes(f.name)) : files, fileCount: files.length, zip, html, summaryHtml: inline(task.summary), url: `/tasks/${path}/` };
+  const zips = archives.map(({ name, language }) => ({ name: name.replace('files', task.id), url: media + name, size: size(statSync(join('public', media, name)).size), language }));
+  const counts = [...new Set((topic.languages.length ? topic.languages : [undefined]).map((l) => files.filter((f) => !f.language || f.language === l).length))].sort((a, b) => a - b);
+  return { ...task, files: zips.length ? files.filter((f) => !linkedImages.includes(f.name)) : files, fileCount: counts.join('–'), zips, html, summaryHtml: inline(task.summary), url: `/tasks/${path}/` };
 }
 
 /** Egy jegyzet kész vizsgafeladatsorai: a szakaszai, a bevezetőjük csillagai szerint a könnyebbtől a nehezebb felé. */
@@ -62,15 +64,25 @@ let loaded;
 export function loadTasks() {
   if (loaded) return loaded;
   const errors = [];
-  const topics = JSON.parse(readFileSync(join(dir, banks.tasks.list), 'utf8')).topics.map((topic) => ({
+  const topics = JSON.parse(readFileSync(join(dir, banks.tasks.list), 'utf8')).topics.map((topic) => {
+    const known = (topic.languages ?? []).filter((l) => LANGUAGES[l] || errors.push(`${topic.id}: ismeretlen nyelv: ${l}`) === 0);
+    return { ...topic, languages: known, taskNotes: [taskBank.notes[topic.id] ?? []].flat().map((slug) => notes.find((n) => n.slug === slug)) };
+  }).map((topic) => ({
     ...topic,
-    note: notes.find((n) => n.slug === taskBank.notes[topic.id]),
+    note: topic.taskNotes[0],
     tasks: topic.tasks.flatMap((task) => {
       try { return [readTask(topic, task)]; } catch (error) { errors.push(`${topic.id}/${task.id}: ${error.message}`); return []; }
     }),
   }));
   reportErrors('feladatbank', errors);
   for (const topic of topics) topic.tasks.forEach((t, i) => { t.prev = topic.tasks[i - 1]; t.next = topic.tasks[i + 1]; });
-  const more = taskBank.fromNotes.map((m) => ({ ...m, id: `${m.note}-exams`, note: notes.find((n) => n.slug === m.note), tasks: readNoteTasks(m), fromNote: true }));
+  const more = taskBank.fromNotes.map((m) => ({ ...m, id: `${m.note}-exams`, note: notes.find((n) => n.slug === m.note), taskNotes: [], tasks: readNoteTasks(m), fromNote: true }));
   return (loaded = [...topics.filter((t) => t.tasks.length), ...more]);
+}
+
+/** Az összevont témák régi címei: melyik régi lapról melyik újra, melyik nyelven nyíljon meg. */
+export function movedTasks() {
+  const topics = loadTasks();
+  return Object.entries(taskBank.moved).flatMap(([old, { topic, language }]) => (topics.some((t) => t.id === old) ? []
+    : (topics.find((t) => t.id === topic)?.tasks ?? []).map((task) => ({ topic: old, task: task.id, to: `${task.url}?lang=${language}` }))));
 }

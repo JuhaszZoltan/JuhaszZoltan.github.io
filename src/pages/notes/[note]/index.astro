@@ -13,7 +13,8 @@ for (const chapter of note.chapters) {
 }
 const { project } = note;
 const practice = isOpen('practice') && Object.entries(SUBJECTS).find(([, s]) => s.note === note.slug)?.[0];
-const taskTopics = isOpen('tasks') ? (await import('../../../lib/tasks.mjs')).loadTasks().filter((t) => !t.fromNote && t.note === note) : [];
+const taskTopics = isOpen('tasks') ? (await import('../../../lib/tasks.mjs')).loadTasks().filter((t) => t.taskNotes.includes(note))
+  .map((t) => ({ ...t, query: t.languages.length > 1 ? `?lang=${t.languages[t.taskNotes.indexOf(note)]}` : '' })) : [];
 const extra = (list) => (note.route && !list.some((c) => note.route.includes(c.slug)) ? '' : undefined);
 ---
 <Base title={note.title} description={note.summary} note={note} paper>
@@ -82,7 +83,7 @@ const extra = (list) => (note.route && !list.some((c) => note.route.includes(c.s
         {taskTopics.map((topic) => (
           <Fragment>
             {taskTopics.length > 1 && <h3>{topic.title}</h3>}
-            <ul class="plain-list links">{topic.tasks.map((t) => <li><a href={t.url}>{t.title}</a> ({t.level})</li>)}</ul>
+            <ul class="plain-list links">{topic.tasks.map((t) => <li><a href={t.url + topic.query}>{t.title}</a> ({t.level})</li>)}</ul>
           </Fragment>
         ))}
       </section>

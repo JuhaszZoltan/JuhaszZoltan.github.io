@@ -286,10 +286,13 @@ export const quizBank = 'ExamQuizBank';
 // A feladatbank repója, és hogy melyik témájához melyik jegyzet való (ennek a színét is kapja).
 export const taskBank = {
   repo: 'CodingTaskBank',
-  notes: { 'csharp-basics': 'csharp-console', 'csharp-file-reading': 'csharp-console', 'csharp-linq': 'csharp-console', winforms: 'windows-forms', 'aspnet-api': 'aspnet-web-api', 'aspnet-mvc': 'aspnet-mvc', wpf: 'wpf', maui: 'maui', xunit: 'xunit', python: 'python', sql: 'sql-databases', 'html-css': 'web-basics', javascript: 'javascript' },
+  // Ahol a téma több nyelven is megoldható, a jegyzetek a nyelvek sorrendjében állnak.
+  notes: { 'programming-basics': ['python', 'csharp-console'], 'csharp-basics': 'csharp-console', 'csharp-file-reading': 'csharp-console', 'csharp-linq': 'csharp-console', winforms: 'windows-forms', 'aspnet-api': 'aspnet-web-api', 'aspnet-mvc': 'aspnet-mvc', wpf: 'wpf', maui: 'maui', xunit: 'xunit', python: 'python', sql: 'sql-databases', 'html-css': 'web-basics', javascript: 'javascript' },
+  // Megszűnt témák, amelyeknek a lapjai máshová kerültek: a régi címük oda irányít.
+  moved: { python: { topic: 'programming-basics', language: 'python' }, 'csharp-basics': { topic: 'programming-basics', language: 'csharp' } },
   // Jegyzetben álló teljes feladatsorok, amelyekre a lista a végén mutat.
   fromNotes: [
-    { note: 'python', chapter: 'E', level: 'alapvizsga', title: 'Python: teljes vizsgafeladatsorok', description: 'Tizenöt feladatsor az ágazati alapvizsga programozás részéhez, egyenként 60 percre, a könnyebbtől a nehezebb felé. Ezek a Python-jegyzetben vannak, a végükön ott a megoldás is.' },
+    { note: 'python', chapter: 'E', level: 'alapvizsga', languages: ['python'], title: 'Python: teljes vizsgafeladatsorok', description: 'Tizenöt feladatsor az ágazati alapvizsga programozás részéhez, egyenként 60 percre, a könnyebbtől a nehezebb felé. Ezek a Python-jegyzetben vannak, a végükön ott a megoldás is.' },
   ],
 };
 

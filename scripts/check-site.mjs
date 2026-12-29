@@ -65,7 +65,8 @@ for (const [file, source] of html) {
     else if (url.hash && html.has(path) && !html.get(path).includes(`id="${decodeURIComponent(url.hash.slice(1))}"`)) problems.push(`${file}: nincs ilyen horgony: ${raw}`);
   }
   const h1 = source.match(/<h1\b/g)?.length ?? 0;
-  if (h1 !== 1) problems.push(`${file}: ${h1} darab h1`);
+  // Az átköltözött lapok helyén csak egy azonnali átirányítás van.
+  if (h1 !== 1 && !source.includes('http-equiv="refresh"')) problems.push(`${file}: ${h1} darab h1`);
   for (const [, text] of source.matchAll(/<mark>(\[[^<]*)<\/mark>/g)) placeholders.push(`${file}: ${text}`);
 }
 const failures = problems.filter((p) => !fromBank(p));
