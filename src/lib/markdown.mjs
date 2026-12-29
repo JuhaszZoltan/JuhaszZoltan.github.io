@@ -163,7 +163,24 @@ function boxKind(title) {
   return 'tip';
 }
 
-function rehypeNote({ images, resolveLink, shift }) {
+/** A szövegben kódként írt fájlnévből link lesz, ha a jegyzet repójában megvan a fájl: feladatonként az első előfordulásnál. */
+function linkFiles(tree, fileUrl) {
+  let seen = new Set();
+  visit(tree, 'element', (node, index, parent) => {
+    if (/^h[1-6]$/.test(node.tagName)) { seen = new Set(); return SKIP; }
+    if (node.tagName === 'a') { seen.add(String(node.properties.href).split('#')[0]); return SKIP; }
+    if (node.tagName === 'pre' || node.tagName === 'svg') return SKIP;
+    if (node.tagName !== 'code') return;
+    const href = fileUrl(toString(node));
+    if (href && !seen.has(href)) {
+      seen.add(href);
+      parent.children[index] = h('a', { href }, [node]);
+    }
+    return SKIP;
+  });
+}
+
+function rehypeNote({ images, resolveLink, fileUrl, shift }) {
   return (tree) => {
     // A szakaszokat a jegyzetben elválasztó vonal zárja, itt a lapozó.
     while (tree.children.length && (isSpace(tree.children.at(-1)) || tree.children.at(-1).tagName === 'hr')) tree.children.pop();
@@ -187,6 +204,8 @@ function rehypeNote({ images, resolveLink, shift }) {
         className: tall ? ['drawing', 'tall'] : image.url.endsWith('.svg') ? ['drawing'] : [],
       };
     });
+
+    if (fileUrl) linkFiles(tree, fileUrl);
 
     // Önálló képből ábra lesz, a leírása a képaláírás.
     visit(tree, { tagName: 'p' }, (node, index, parent) => {
@@ -258,7 +277,7 @@ function rehypeNote({ images, resolveLink, shift }) {
   };
 }
 
-export function renderMarkdown(source, { images, diagrams, resolveLink, title, shift }) {
+export function renderMarkdown(source, { images, diagrams, resolveLink, fileUrl, title, shift }) {
   // A kész kódblokkok a nyers HTML újraelemzése (rehype-raw) után kerülnek vissza a helyükre.
   const blocks = [];
   const processor = unified()
@@ -273,7 +292,7 @@ export function renderMarkdown(source, { images, diagrams, resolveLink, title, s
       parent.children[index] = blocks[node.properties.dataBlock];
       return SKIP;
     }))
-    .use(rehypeNote, { images, resolveLink, shift })
+    .use(rehypeNote, { images, resolveLink, fileUrl, shift })
     .use(rehypeStringify, { allowDangerousHtml: true });
   return String(processor.processSync(preprocess(source, title)));
 }

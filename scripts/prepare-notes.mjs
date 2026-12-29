@@ -99,6 +99,8 @@ async function prepareProject({ repo, slug, gdd }) {
   rmSync(dir, { recursive: true, force: true });
   git('clone', '--quiet', '--depth', '1', '--branch', 'main', '--filter=blob:none', '--sparse', url, dir);
   git('-C', dir, 'sparse-checkout', 'set', dirname(gdd));
+  // A jegyzet a fejezetek állapotára címkével hivatkozik; a check ezekből tudja, megvannak-e a fájlok.
+  git('-C', dir, 'fetch', '--quiet', '--depth', '1', '--filter=blob:none', 'origin', 'refs/tags/*:refs/tags/*');
   info[slug] = { commit, images: await convertImages(join(dir, dirname(gdd)), slug, readFileSync(join(dir, gdd), 'utf8')) };
   console.log(`${slug}: ${commit.slice(0, 7)}, ${Object.keys(info[slug].images).length} kép`);
 }

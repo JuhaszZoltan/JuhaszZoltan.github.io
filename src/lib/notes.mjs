@@ -218,6 +218,24 @@ export const releases = notes.flatMap((n) => n.releases).sort((a, b) => b.date.l
 
 const internal = Object.fromEntries(notes.map((n) => [n.repoUrl, n.url]));
 
+/** A repó fájlja vagy mappája a GitHubon, a megjelenített kiadás címkéjén. */
+const inRepo = (note, path) => statSync(join('.notes', note.repo, path), { throwIfNoEntry: false });
+const repoFileUrl = (note, href) => `${note.repoUrl}/${inRepo(note, href.split('#')[0])?.isDirectory() ? 'tree' : 'blob'}/${note.tag}/${href}`;
+
+/**
+ * A kódként írt fájlnév linkje: „data/books.txt”, „samples/ch05”, vagy csak „books.txt”, ha közvetlenül a feladatokhoz kapott fájlok között van.
+ * Mélyebben fekvő fájl puszta nevéből nem lesz link, mert az többnyire az olvasó saját fájlja (index.html, Program.cs).
+ */
+const GIVEN = ['data', 'files', 'given-programs'];
+const fileUrl = (note) => (text) => {
+  const path = text.replaceAll('\\', '/').replace(/^\.\//, '').replace(/\/$/, '');
+  if (!/^[\w-]+(?:[./][\w-]+)+$/.test(path) || path === 'README.md') return null;
+  const found = path.includes('/')
+    ? [...GIVEN, 'samples', 'solutions'].includes(path.split('/')[0]) && inRepo(note, path) && path
+    : GIVEN.map((dir) => `${dir}/${path}`).find((p) => inRepo(note, p)?.isFile());
+  return found ? repoFileUrl(note, found) : null;
+};
+
 /** A jegyzet linkjei a másik jegyzetre vagy részre az oldalon belül, a repó más fájljaira a GitHubra mutatnak. */
 const resolveLink = ({ note, chapter }) => (href) => {
   // A fejezetre vagy a fejezet másik szakaszára mutató horgony itt külön oldal.
@@ -230,14 +248,12 @@ const resolveLink = ({ note, chapter }) => (href) => {
   if (href === note.main) return note.url;
   if (note.files[href]) return note.files[href];
   if (href === note.extras?.file) return `${note.url}extras/`;
-  if (/^([a-z]+:|[#/])/i.test(href)) return href;
-  const isDir = statSync(join('.notes', note.repo, href.split('#')[0]), { throwIfNoEntry: false })?.isDirectory();
-  return `${note.repoUrl}/${isDir ? 'tree' : 'blob'}/${note.tag}/${href}`;
+  return /^([a-z]+:|[#/])/i.test(href) ? href : repoFileUrl(note, href);
 };
 
 /** Az oldal HTML-je. Az intró h2-kkel kezdődik, a többi oldal h3-mal, ezért ott a címsorok egy szinttel feljebb kerülnek. */
 export const renderPage = (page) => renderMarkdown(page.body, {
-  images: page.note.images, diagrams: page.note.diagrams, resolveLink: resolveLink(page), title: page.label, shift: page.chapter.kind === 'intro' ? 0 : 1,
+  images: page.note.images, diagrams: page.note.diagrams, resolveLink: resolveLink(page), fileUrl: fileUrl(page.note), title: page.label, shift: page.chapter.kind === 'intro' ? 0 : 1,
 });
 export const renderText = (note, text) => renderMarkdown(text, { images: note.images, diagrams: note.diagrams, resolveLink: resolveLink({ note }), title: note.title, shift: 0 });
 

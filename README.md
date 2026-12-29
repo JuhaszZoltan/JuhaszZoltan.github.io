@@ -34,6 +34,7 @@ A `.github/workflows/publish.yml` minden push után és naponta egyszer újraép
 | a mintajáték linkjei és a tervdokumentuma (GDD) | `notes.config.mjs` (`project`), `src/pages/notes/[note]/gdd.astro` |
 | a letölthető játékok listája és méretük | `notes.config.mjs` (`games`), `scripts/prepare-notes.mjs` (`findGames`); ami nincs fent a kiadásnál, kimarad |
 | a mermaid-ábrák színe, betűje | `scripts/diagrams.mjs`; az elhelyezésük: `src/styles/site.css` (`.diagram`) |
+| melyik fájlnévből lesz link a GitHubra | `src/lib/notes.mjs` (`fileUrl`); a célokat a `check` ellenőrzi |
 
 ## Licenc
 
