@@ -201,6 +201,9 @@ code, pre { font-family: var(--mono); font-variant-ligatures: none; }
 .text figure { margin: 0 0 28px; }
 .text img { max-width: 100%; height: auto; display: block; border-radius: 4px; }
 .text img.drawing { background: #FFFFFF; }
+.text .diagram { background: #FFFFFF; color: #15202B; padding: 12px; overflow-x: auto; }
+.text .diagram svg { display: block; width: var(--width); max-width: 100%; min-width: calc(var(--width) * 0.7); height: auto; margin: 0 auto; }
+.text .diagram p { margin: 0; max-width: none; font: inherit; }
 .text p img, .text td img { display: inline-block; vertical-align: middle; }
 .text figcaption { margin-top: 8px; font-size: 16px; line-height: 1.5; color: var(--sub); }
 .table { overflow-x: auto; margin: 0 0 24px; }

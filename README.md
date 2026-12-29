@@ -8,7 +8,7 @@ Node.js 22 kell hozzá.
 
 ```sh
 npm ci
-npm run prepare-notes   # a jegyzetek letöltése, a képek tömörítése
+npm run prepare-notes   # a jegyzetek letöltése, a képek tömörítése, a mermaid-ábrák megrajzolása (Chrome kell hozzá, más helyen: CHROME_PATH)
 npm run dev             # helyi előnézet (keresés nélkül)
 npm run build           # a kész oldal a dist mappában, kereshetően
 npm run check           # belső linkek, képek, címsorok, helykitöltők
@@ -33,6 +33,7 @@ A `.github/workflows/publish.yml` minden push után és naponta egyszer újraép
 | fejezetenként külön fájlban tárolt jegyzetek összefűzése (Godot, Angular) | `src/lib/source.mjs` |
 | a mintajáték linkjei és a tervdokumentuma (GDD) | `notes.config.mjs` (`project`), `src/pages/notes/[note]/gdd.astro` |
 | a letölthető játékok listája és méretük | `notes.config.mjs` (`games`), `scripts/prepare-notes.mjs` (`findGames`); ami nincs fent a kiadásnál, kimarad |
+| a mermaid-ábrák színe, betűje | `scripts/diagrams.mjs`; az elhelyezésük: `src/styles/site.css` (`.diagram`) |
 
 ## Licenc
 

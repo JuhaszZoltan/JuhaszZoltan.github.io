@@ -1,4 +1,5 @@
 // A jegyzetek Markdownja → HTML. A PDF-nek szóló jelöléseket is itt értelmezzük.
+import { createHash } from 'node:crypto';
 import rehypeRaw from 'rehype-raw';
 import rehypeStringify from 'rehype-stringify';
 import remarkGfm from 'remark-gfm';
@@ -116,10 +117,24 @@ function codeBlock(value, lang) {
   return h('div', { className: ['code'], 'data-lang': lang }, [pre]);
 }
 
+// A mermaid-ábrákat a prepare-notes rajzolja meg előre (scripts/diagrams.mjs), a kódjukból képzett kulccsal.
+export const diagramKey = (code) => createHash('sha1').update(code).digest('hex').slice(0, 10);
+export function findDiagrams(source) {
+  const codes = new Set();
+  visit(unified().use(remarkParse).use(remarkGfm).parse(source), 'code', (node) => { if (node.lang === 'mermaid') codes.add(node.value); });
+  return [...codes];
+}
+function diagramBlock(code, diagrams) {
+  const diagram = diagrams?.[diagramKey(code)];
+  if (!diagram) throw new Error(`hiányzó ábra: ${code.slice(0, 80)}`);
+  return h('figure', { className: ['diagram'], tabIndex: 0, 'data-pagefind-ignore': '', style: `--width:${diagram.width}px` }, [{ type: 'raw', value: diagram.svg }]);
+}
+
 /** A kódblokkokat már a Markdown-fában kész HTML-re cseréli. */
-function remarkCode() {
+function remarkCode({ diagrams }) {
   return (tree) => {
     visit(tree, 'code', (node, index, parent) => {
+      if (node.lang === 'mermaid') { node.data = { hBlock: diagramBlock(node.value, diagrams) }; return; }
       const before = parent.children[index - 1];
       const colors = before?.type === 'html' ? readColors(before.value, node.value.split('\n')) : null;
       const label = parent.children.slice(0, index).findLast((n) => n.type === 'paragraph');
@@ -243,11 +258,11 @@ function rehypeNote({ images, resolveLink, shift }) {
   };
 }
 
-export function renderMarkdown(source, { images, resolveLink, title, shift }) {
+export function renderMarkdown(source, { images, diagrams, resolveLink, title, shift }) {
   // A kész kódblokkok a nyers HTML újraelemzése (rehype-raw) után kerülnek vissza a helyükre.
   const blocks = [];
   const processor = unified()
-    .use(remarkParse).use(remarkGfm).use(remarkCode)
+    .use(remarkParse).use(remarkGfm).use(remarkCode, { diagrams })
     .use(remarkRehype, {
       allowDangerousHtml: true,
       handlers: { code: (_, node) => h('div', { dataBlock: String(blocks.push(node.data.hBlock) - 1) }) },
@@ -259,6 +274,6 @@ export function renderMarkdown(source, { images, resolveLink, title, shift }) {
       return SKIP;
     }))
     .use(rehypeNote, { images, resolveLink, shift })
-    .use(rehypeStringify);
+    .use(rehypeStringify, { allowDangerousHtml: true });
   return String(processor.processSync(preprocess(source, title)));
 }

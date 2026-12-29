@@ -106,6 +106,18 @@ export const notes = [
     download: 'a kommentelt mintakód és a feladatokhoz kapott fájlok is, két zipben',
   },
   {
+    slug: 'sql-databases',
+    repo: 'SqlDatabases2027',
+    title: 'Adatbázisok és SQL',
+    short: 'Adatbázisok és SQL',
+    main: 'sql-databases-notes.md',
+    pdfPages: 107,
+    color: '#7A4A2B', onColor: '#FFFFFF', accent: '#7A4A2B', accentDark: '#E3B48F',
+    summary: 'Lekérdezések, tervezés, kapcsolótáblák, és ami a munkahelyen kell hozzá: index, tranzakció, jogok, mentés. Egy cukrászda adatbázisán, MariaDB-vel, SQL Serverrel és SQLite-tal.',
+    needs: 'MariaDB és Visual Studio Code a DBCode bővítménnyel. Előismeret csak a C#-os fejezethez kell.',
+    download: 'a mintaadatok és két C#-mintaprogram is, egy zipben',
+  },
+  {
     slug: 'aspnet-web-api',
     repo: 'AspNetCoreWebApi2026',
     title: 'ASP.NET Core Web API',
@@ -189,7 +201,7 @@ export const startingPoints = [
   { title: 'A C# alapjai megvannak', notes: ['windows-forms', 'wpf', 'xunit', 'maui', 'aspnet-web-api', 'aspnet-mvc', 'unity-2d', 'godot'] },
   { title: 'A HTML és a CSS már megy', notes: ['javascript'] },
   { title: 'A HTML, a CSS és a JavaScript már megy', notes: ['angular'] },
-  { title: 'Bármikor jól jön', notes: ['git-github'] },
+  { title: 'Bármikor jól jön', notes: ['sql-databases', 'git-github'] },
 ];
 
 // Tanulási utak. Egy lépés vagy jegyzet (note), vagy olyan téma, amelyhez itt még nincs jegyzet (missing).
@@ -213,7 +225,7 @@ export const paths = [
       { note: 'csharp-console', chapters: ['01', '02', '03', '04', '05', '06', '08', '09', '10', '12', '13', '14', '16', '21', '24'], text: 'Osztályok, listák, LINQ, kivételek, interfész: ezekre épül a szerveroldali kód.' },
       { note: 'web-basics', text: 'Az oldal váza és kinézete: HTML, CSS, Bootstrap.' },
       { note: 'javascript', text: 'Működő oldal: események, űrlapok, adatok a szerverről.' },
-      { missing: 'SQL', text: 'A szerveroldali jegyzetek ezt ismertnek veszik.' },
+      { note: 'sql-databases', text: 'Lekérdezések és tervezés: a szerveroldali jegyzetek ezt ismertnek veszik.' },
       { note: 'aspnet-web-api', text: 'REST API adatbázissal és tesztekkel. A technikusi vizsga backend-feladata is ilyen.' },
       { note: 'aspnet-mvc', text: 'Kész oldalakat küldő szerver: űrlapok, bejelentkezés, jogosultság, közzététel.' },
       { note: 'angular', text: 'A böngészőben futó felület a Web API fölé.' },

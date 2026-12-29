@@ -9,6 +9,10 @@ const SECTION_SLUGS = {
   'Összefoglalás': 'summary',
   'Mit ír ki?': 'reading',
   'Mi a hiba?': 'find-the-bug',
+  'Más szerveren': 'other-servers',
+  'Gondold végig!': 'think-it-over',
+  'Melyiket mikor?': 'which-one',
+  'Tervezési feladatok': 'design-tasks',
   'Mit látsz?': 'what-you-see',
   'Mi lesz az eredmény?': 'result',
   'Mi lesz a színe?': 'colors',
@@ -89,10 +93,13 @@ function readParts(intro) {
     if (!cells) { inside = false; continue; }
     if (cells[0] === 'Rész' || cells[0] === '#') { inside = true; column = cells[0] === '#' ? 0 : 1; continue; }
     if (!inside || /^-+$/.test(cells[0])) continue;
-    current = (column ? cells[0] : !cells[0] && cells[1].match(/^\*\*(.+)\*\*$/)?.[1]) || current;
-    if (current && /^\d+$/.test(cells[column])) parts[Number(cells[column])] = current;
+    current = (column ? cells[0].replace(/^\*\*(.+)\*\*$/, '$1') : !cells[0] && cells[1].match(/^\*\*(.+)\*\*$/)?.[1]) || current;
+    // „3”, „A”, „[3. Cím](#…)”, „[A függelék: cím](#…)”
+    const number = cells[column].match(/^(?:(\d+|[A-Z])$|\[(\d+)\. |\[([A-Z]) függelék)/)?.slice(1).find(Boolean);
+    if (!current || !number) continue;
+    if (/^\d+$/.test(number)) parts[Number(number)] = current;
     // Függelék csak akkor kerül egy csoportba, ha annak nem számozott rész a címe.
-    else if (current && /^[A-Z]$/.test(cells[column]) && !/^[IVX]+\. /.test(current)) parts[cells[column]] = current;
+    else if (!/^[IVX]+\. /.test(current)) parts[number] = current;
   }
   return parts;
 }
@@ -161,7 +168,7 @@ function loadProject(settings, noteUrl) {
 
 function loadNote(settings, info) {
   const dir = join('.notes', settings.repo);
-  const note = { ...settings, tag: info.tag, images: info.images, games: info.games ?? [], version: info.tag.slice(1) };
+  const note = { ...settings, tag: info.tag, images: info.images, diagrams: info.diagrams, games: info.games ?? [], version: info.tag.slice(1) };
   note.url = `/notes/${note.slug}/`;
   note.repoUrl = `${github}/${note.repo}`;
   note.pdfUrl = `${note.repoUrl}/releases/latest`;
@@ -230,9 +237,9 @@ const resolveLink = ({ note, chapter }) => (href) => {
 
 /** Az oldal HTML-je. Az intró h2-kkel kezdődik, a többi oldal h3-mal, ezért ott a címsorok egy szinttel feljebb kerülnek. */
 export const renderPage = (page) => renderMarkdown(page.body, {
-  images: page.note.images, resolveLink: resolveLink(page), title: page.label, shift: page.chapter.kind === 'intro' ? 0 : 1,
+  images: page.note.images, diagrams: page.note.diagrams, resolveLink: resolveLink(page), title: page.label, shift: page.chapter.kind === 'intro' ? 0 : 1,
 });
-export const renderText = (note, text) => renderMarkdown(text, { images: note.images, resolveLink: resolveLink({ note }), title: note.title, shift: 0 });
+export const renderText = (note, text) => renderMarkdown(text, { images: note.images, diagrams: note.diagrams, resolveLink: resolveLink({ note }), title: note.title, shift: 0 });
 
 // A dátum és a színminta a kódjával együtt marad egy sorban.
 const keepTogether = (text) => text.replace(/\b\d{4}-\d{2}-\d{2}\b/g, '<span class="nowrap">$&</span>').replace(/<span class="swatch"[^>]*><\/span> `[^`]+`/g, '<span class="nowrap">$&</span>');

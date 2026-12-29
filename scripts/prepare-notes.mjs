@@ -7,6 +7,7 @@ import { cpus } from 'node:os';
 import { dirname, extname, join } from 'node:path';
 import sharp from 'sharp';
 import { github, notes } from '../notes.config.mjs';
+import { renderDiagrams } from './diagrams.mjs';
 import { readNote, undatedReleases } from '../src/lib/source.mjs';
 
 const MAX_WIDTH = 1600;
@@ -121,7 +122,7 @@ for (const note of notes) {
 
   const text = readNote(dir, note) + (note.extras ? readFileSync(join(dir, note.extras.file), 'utf8') : '');
   const images = await convertImages(dir, note.slug, text);
-  info[note.slug] = { tag, images, games: note.games ? await findGames(dir, note, tag) : [], dates: findDates(dir) };
+  info[note.slug] = { tag, images, diagrams: await renderDiagrams(text), games: note.games ? await findGames(dir, note, tag) : [], dates: findDates(dir) };
   console.log(`${note.slug}: ${tag}, ${Object.keys(images).length} kép`);
 }
 writeFileSync(infoFile, JSON.stringify(info, null, 1));

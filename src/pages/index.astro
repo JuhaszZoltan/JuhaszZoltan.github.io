@@ -12,12 +12,12 @@ const NUMBERS = ['Nulla', 'Egy', 'Két', 'Három', 'Négy', 'Öt', 'Hat', 'Hét'
 const shelf = stackBooks(notes);
 const latest = notes.map((n) => n.releases[0]).sort((a, b) => b.date.localeCompare(a.date)).slice(0, 5);
 ---
-<Base title="Juhász Zoltán" description="Ingyenes programozásjegyzetek C#-ról, Pythonról, webről, mobilról és játékfejlesztésről.">
+<Base title="Juhász Zoltán" description="Ingyenes programozásjegyzetek C#-ról, Pythonról, webről, adatbázisokról, mobilról és játékfejlesztésről.">
 <main>
   <section class="wrap hero">
     <div>
       <h1>Programozás az első sortól a technikusi vizsgáig</h1>
-      <p>{NUMBERS[notes.length] ?? notes.length} ingyenes jegyzet C#-ról, Pythonról, webről, mobilról és játékfejlesztésről. Olvasd itt a böngészőben, vagy töltsd le PDF-ben.</p>
+      <p>{NUMBERS[notes.length] ?? notes.length} ingyenes jegyzet C#-ról, Pythonról, webről, adatbázisokról, mobilról és játékfejlesztésről. Olvasd itt a böngészőben, vagy töltsd le PDF-ben.</p>
       <p><a class="button" href="#notes">Melyikkel kezdjem?</a></p>
     </div>
     <nav class="shelf" aria-label="A jegyzetek polca">
