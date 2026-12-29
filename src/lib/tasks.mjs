@@ -1,13 +1,13 @@
 // A feladatbank a saját repójából: a témák és a feladatok sorrendje a topics.json-ban, a feladatlap a <téma>/<feladat>/README.md-ben.
-import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, statSync } from 'node:fs';
 import { extname, join, posix } from 'node:path';
 import { taskBank } from '../../notes.config.mjs';
 import { renderMarkdown } from './markdown.mjs';
+import { taskFiles } from './task-files.mjs';
 import { info, notes, renderText } from './notes.mjs';
 import { banks, reportErrors } from './unfinished.mjs';
 
 const { dir } = banks.tasks;
-const IMAGE = /\.(png|jpe?g|svg)$/i;
 /** A szintek a könnyebbtől a nehezebb felé, a feladatbank oldalán álló magyarázattal. */
 export const LEVELS = [
   { name: 'kezdő', text: 'a téma első óráihoz való, tippekkel vagy részletes útmutatóval.' },
@@ -26,7 +26,8 @@ function readTask(topic, task) {
   const body = source.replace(/^# .+\n+(?:\*\*.+\*\* Ajánlott idő: .+\n)?/, '');
   if (body === source) throw new Error('a lap nem címmel kezdődik');
   const media = `/media/tasks/${path}/`;
-  const files = readdirSync(join(dir, path)).filter((name) => name !== 'README.md' && !IMAGE.test(name) && statSync(join(dir, path, name)).isFile())
+  const { sources, linkedImages, archive } = taskFiles(join(dir, path), source);
+  const files = [...sources, ...linkedImages]
     .map((name) => ({ name, url: media + name, size: size(statSync(join(dir, path, name)).size), kind: extname(name).slice(1) }));
   const linked = new Set();
   const resolveLink = (href) => {
@@ -44,7 +45,9 @@ function readTask(topic, task) {
   const missing = files.filter((f) => !linked.has(f.name)).map((f) => f.name);
   if (missing.length) throw new Error(`a szövegben nincs (ép) link erre: ${missing.join(', ')}`);
   const inline = (text) => renderText(notes[0], text).trim().replace(/^<p>([\s\S]*)<\/p>$/, '$1');
-  return { ...task, files, html, summaryHtml: inline(task.summary), url: `/tasks/${path}/` };
+  // A sok képet elég egyben felkínálni; egyenként a szövegből tölthetők le.
+  const zip = archive && { name: `${task.id}.zip`, url: media + archive, size: size(statSync(join('public', media, archive)).size) };
+  return { ...task, files: zip ? files.filter((f) => !linkedImages.includes(f.name)) : files, fileCount: files.length, zip, html, summaryHtml: inline(task.summary), url: `/tasks/${path}/` };
 }
 
 /** Egy jegyzet kész vizsgafeladatsorai: a szakaszai, a bevezetőjük csillagai szerint a könnyebbtől a nehezebb felé. */

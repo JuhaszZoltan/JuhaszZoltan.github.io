@@ -27,7 +27,7 @@ const levels = LEVELS.map((l) => ({ ...l, count: topics.reduce((n, t) => n + t.t
           <li data-level={levelOf(t, x)}>
             <h3><a href={x.url}>{x.title}</a></h3>
             {x.summaryHtml && <p set:html={x.summaryHtml} />}
-            {x.level && <p class="facts-line">{x.level}, {x.time}{x.files.length > 0 && `, ${x.files.length} forrásfájl`}</p>}
+            {x.level && <p class="facts-line">{x.level}, {x.time}{x.fileCount > 0 && `, ${x.fileCount} forrásfájl`}</p>}
           </li>
         ))}
       </ul>

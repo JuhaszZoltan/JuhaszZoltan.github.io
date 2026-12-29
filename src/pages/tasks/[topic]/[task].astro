@@ -17,10 +17,13 @@ const issue = `${github}/${taskBank.repo}/issues/new?title=${encodeURIComponent(
   <h1 data-pagefind-weight="4" data-note={topic.note?.short} data-pagefind-filter={topic.note && 'note[data-note]'}>{task.title}</h1>
   <p class="lead" set:html={task.summaryHtml} />
   <p class="facts-line">{task.level}, {task.time}</p>
-  {task.files.length > 0 && (
+  {(task.files.length > 0 || task.zip) && (
     <div class="downloads" data-pagefind-ignore>
-      <h2>{task.files.length > 1 ? 'Forrásfájlok' : 'Forrásfájl'}</h2>
-      <ul class="plain-list">{task.files.map((f) => <li><a class="button" href={f.url} download={f.name}>{f.name}</a> <span>{f.size}</span></li>)}</ul>
+      <h2>{task.files.length > 1 || task.zip ? 'Forrásfájlok' : 'Forrásfájl'}</h2>
+      <ul class="plain-list">
+        {task.zip && <li><a class="button first" href={task.zip.url} download={task.zip.name}>Minden fájl egyben (zip)</a> <span>{task.zip.size}</span></li>}
+        {task.files.map((f) => <li><a class="button" href={f.url} download={f.name.split('/').at(-1)}>{f.name}</a> <span>{f.size}</span></li>)}
+      </ul>
     </div>
   )}
   <div class="text" set:html={task.html} />

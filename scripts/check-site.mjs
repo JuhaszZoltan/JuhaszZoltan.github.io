@@ -8,7 +8,9 @@ import { github, notes } from '../notes.config.mjs';
 import { warn } from '../src/lib/warn.mjs';
 
 const root = resolve('dist');
-const pages = readdirSync(root, { recursive: true }).filter((f) => f.endsWith('.html')).map((f) => f.replaceAll('\\', '/'));
+const pages = readdirSync(root, { recursive: true }).filter((f) => f.endsWith('.html')).map((f) => f.replaceAll('\\', '/'))
+  // A feladatok letölthető, félkész HTML-fájljai nem a weboldal lapjai: a script.js-t például a diák írja meg hozzájuk.
+  .filter((f) => !f.startsWith('media/tasks/'));
 const html = new Map(pages.map((f) => [f, readFileSync(join(root, f), 'utf8')]));
 // A külön repóból épülő oldalak hibája csak figyelmeztetés, hogy a jegyzetek közzétételét ne állítsa meg.
 const fromBank = (problem) => !process.env.STRICT_BANKS && /^(tasks|quiz)\//.test(problem);

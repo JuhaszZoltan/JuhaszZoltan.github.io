@@ -9,6 +9,7 @@ import sharp from 'sharp';
 import { github, notes, quizBank, taskBank } from '../notes.config.mjs';
 import { renderDiagrams } from './diagrams.mjs';
 import { readNote, undatedReleases } from '../src/lib/source.mjs';
+import { taskFiles } from '../src/lib/task-files.mjs';
 import { banks, isWanted } from '../src/lib/unfinished.mjs';
 import { warn } from '../src/lib/warn.mjs';
 
@@ -154,7 +155,11 @@ async function prepareTasks() {
       const path = `${topic.id}/${task.id}`, from = join(dir, path), to = join('public', 'media', 'tasks', path);
       if (!existsSync(join(from, 'README.md'))) continue;
       info.tasks.images[path] = await convertImages(from, `tasks/${path}`, readFileSync(join(from, 'README.md'), 'utf8'));
-      for (const e of readdirSync(from, { withFileTypes: true })) if (e.isFile() && e.name !== 'README.md') copyFileSync(join(from, e.name), join(to, e.name));
+      const { sources, linkedImages, archive } = taskFiles(from, readFileSync(join(from, 'README.md'), 'utf8'));
+      if (linkedImages.length) mkdirSync(join(to, 'images'), { recursive: true });
+      for (const name of [...sources, ...linkedImages]) copyFileSync(join(from, name), join(to, name));
+      // Egyben is letölthető, a mappákkal együtt: így a kiinduló oldal rögtön megtalálja a képeit.
+      if (archive) execFileSync('zip', ['-q', '-X', archive, ...sources, ...linkedImages], { cwd: to });
     }
   }
 }
