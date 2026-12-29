@@ -93,6 +93,15 @@ code, pre { font-family: var(--mono); font-variant-ligatures: none; }
 .shelf i { font-style: normal; font-weight: 450; white-space: nowrap; }
 .shelf span { font-size: 15px; white-space: nowrap; }
 @media (max-width: 600px) { .shelf a { --min: 88%; padding-block: 5px; } .shelf a::before { margin-block: -5px; } }
+/* A gyakorlórészek ajánlója */
+.training { padding-bottom: 80px; }
+.training h2 { font-size: 40px; font-weight: 750; letter-spacing: -.01em; margin-bottom: 24px; }
+.training ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 20px; }
+.training a { display: flex; flex-direction: column; gap: 10px; height: 100%; padding: 24px 26px; border-radius: 6px; background: var(--note); color: var(--on-note); text-decoration: none; }
+.training b { font: 750 28px/1.15 var(--head); }
+.training a:hover b { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 5px; }
+.training span { line-height: 1.5; }
+.training i { margin-top: auto; padding-top: 10px; font: 650 18px var(--head); }
 /* A technikusi képzésen kívüli jegyzet: kitöltés helyett szaggatott keret */
 .outside { --frame: var(--edge); }
 :root[data-theme='dark'] .outside { --frame: var(--edge-dark); }
@@ -158,6 +167,7 @@ code, pre { font-family: var(--mono); font-variant-ligatures: none; }
 .contents > div { flex: 999 1 min(560px, 100%); min-width: 0; }
 .contents aside { flex: 1 1 280px; font-size: 17px; }
 .contents aside h2 { font-size: 21px; margin-bottom: 8px; }
+.contents aside h3 { font-size: 17px; margin: 14px 0 6px; }
 .contents aside p { margin: 0 0 12px; }
 .contents aside section { margin-bottom: 28px; }
 .contents .bar { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between; margin-bottom: 12px; }

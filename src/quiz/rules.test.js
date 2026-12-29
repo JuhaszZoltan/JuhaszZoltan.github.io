@@ -1,7 +1,7 @@
 // node --test src/quiz/rules.test.js
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { draw, isComplete, score } from './rules.js';
+import { draw, isComplete, mix, score } from './rules.js';
 
 const options = (...correct) => correct.map((c) => ({ correct: Boolean(c) }));
 test('egy jó válasz', () => {
@@ -34,4 +34,11 @@ test('a sorsolás betartja az arányokat, és előbb az új kérdéseket adja', 
   for (const list of [first, second]) assert.deepEqual(['a', 'b', 'c'].map((t) => list.filter((q) => q.topic === t).length), [2, 3, 0]);
   const ids = (list) => list.filter((q) => q.topic === 'a').map((q) => q.id);
   assert.equal(new Set([...ids(first), ...ids(second)]).size, 4);
+});
+test('keverés: a válaszok megmaradnak, csak a sorrendjük más', () => {
+  const q = { type: 'matching', pairs: [{ left: 'a', right: '1' }, { left: 'b', right: '2' }], extra: ['3'], choices: ['1', '2', '3'] };
+  const mixed = mix(q, () => 0);
+  assert.deepEqual(mixed.pairs.map((p) => p.left).sort(), ['a', 'b']);
+  assert.deepEqual([...mixed.choices].sort(), ['1', '2', '3']);
+  assert.deepEqual(q.pairs.map((p) => p.left), ['a', 'b']); // az eredeti nem változik
 });

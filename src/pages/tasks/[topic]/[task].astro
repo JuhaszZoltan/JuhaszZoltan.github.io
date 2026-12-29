@@ -11,22 +11,23 @@ const { topic, task } = Astro.props;
 const issue = `${github}/${taskBank.repo}/issues/new?title=${encodeURIComponent(`${task.title}: `)}`;
 ---
 <Base title={`${task.title} · ${topic.title}`} description={task.summary.replaceAll('`', '')} note={topic.note} paper>
-<main class="wrap task-sheet">
-  <p class="crumb"><a href="/tasks/">Feladatbank</a> <span aria-hidden="true">/</span> <a href={`/tasks/#${topic.id}`}>{topic.title}</a></p>
-  <h1>{task.title}</h1>
+<main class="wrap task-sheet" data-pagefind-body data-pagefind-meta={`note:Feladatbank, ${topic.title}`}>
+  {/* A kereső szűrőjében a feladatbanknál és a témához való jegyzetnél is megjelenik. */}
+  <p class="crumb" data-pagefind-ignore data-pagefind-filter="note:Feladatbank"><a href="/tasks/">Feladatbank</a> <span aria-hidden="true">/</span> <a href={`/tasks/#${topic.id}`}>{topic.title}</a></p>
+  <h1 data-pagefind-weight="4" data-note={topic.note?.short} data-pagefind-filter={topic.note && 'note[data-note]'}>{task.title}</h1>
   <p class="lead" set:html={task.summaryHtml} />
   <p class="facts-line">{task.level}, {task.time}</p>
   {task.files.length > 0 && (
-    <div class="downloads">
+    <div class="downloads" data-pagefind-ignore>
       <h2>{task.files.length > 1 ? 'Forrásfájlok' : 'Forrásfájl'}</h2>
       <ul class="plain-list">{task.files.map((f) => <li><a class="button" href={f.url} download={f.name}>{f.name}</a> <span>{f.size}</span></li>)}</ul>
     </div>
   )}
   <div class="text" set:html={task.html} />
-  <nav class="pager" aria-label="Lapozás">
+  <nav class="pager" data-pagefind-ignore aria-label="Lapozás">
     {task.prev && <a href={task.prev.url}>Előző: {task.prev.title}</a>}
     {task.next && <a class="next" href={task.next.url}>Következő: {task.next.title}</a>}
   </nav>
-  <p class="report">Hibát találtál ebben a feladatban? <a href={issue}>Jelezd a GitHubon</a>.</p>
+  <p class="report" data-pagefind-ignore>Hibát találtál ebben a feladatban? <a href={issue}>Jelezd a GitHubon</a>.</p>
 </main>
 </Base>

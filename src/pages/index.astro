@@ -10,6 +10,21 @@ import { startingPoints } from '../../notes.config.mjs';
 
 const NUMBERS = ['Nulla', 'Egy', 'Két', 'Három', 'Négy', 'Öt', 'Hat', 'Hét', 'Nyolc', 'Kilenc', 'Tíz', 'Tizenegy', 'Tizenkét', 'Tizenhárom', 'Tizennégy', 'Tizenöt', 'Tizenhat', 'Tizenhét', 'Tizennyolc', 'Tizenkilenc', 'Húsz'];
 const shelf = stackBooks(notes);
+// A gyakorlórészek ajánlója a polc alatt, az oldal ikonjának színeivel. A bankokat csak akkor olvassa be, ha az oldaluk nyitva van.
+const sum = (list, count) => list.reduce((total, x) => total + count(x), 0);
+const training = [];
+if (isOpen('quiz')) {
+  const topics = (await import('../lib/quiz.mjs')).loadQuiz().flatMap((exam) => exam.topics);
+  training.push({ url: '/quiz/', title: 'Vizsgakvíz', text: 'Próbateszt az alapvizsgához és a szakmai vizsgához, azonnali kiértékeléssel.', facts: `${sum(topics, (t) => t.questions.length)} kérdés ${topics.length} témában`, colors: ['#F5C83A', '#15202B'] });
+}
+if (isOpen('practice')) {
+  const subjects = await (await import('../lib/practice.mjs')).loadPractice();
+  training.push({ url: '/practice/', title: 'Gyakorlók', text: 'Rövid feladatok, amelyeket itt, a böngészőben írsz meg és futtatsz. Az oldal rögtön ellenőrzi őket.', facts: `${sum(subjects, (s) => s.exercises.length)} feladat ${subjects.length} témában`, colors: ['#9CCDE8', '#15202B'] });
+}
+if (isOpen('tasks')) {
+  const topics = (await import('../lib/tasks.mjs')).loadTasks().filter((t) => !t.fromNote);
+  training.push({ url: '/tasks/', title: 'Feladatbank', text: 'Nagyobb feladatok, amelyeket a saját gépeden oldasz meg, letölthető forrásfájlokkal.', facts: `${sum(topics, (t) => t.tasks.length)} feladat ${topics.length} témában`, colors: ['#2A3E9E', '#FFFFFF'] });
+}
 const latest = notes.map((n) => n.releases[0]).sort((a, b) => b.date.localeCompare(a.date)).slice(0, 5);
 ---
 <Base title="Juhász Zoltán" description="Ingyenes programozásjegyzetek C#-ról, Pythonról, webről, adatbázisokról, mobilról és játékfejlesztésről.">
@@ -31,6 +46,14 @@ const latest = notes.map((n) => n.releases[0]).sort((a, b) => b.date.localeCompa
     {notes.some((n) => n.outside) && <p class="legend">Szaggatott keret: nem része a technikusi képzésnek.</p>}
     </div>
   </section>
+  {training.length > 0 && (
+    <section class="wrap training">
+      <h2>Gyakorolj is</h2>
+      <ul class="plain-list">
+        {training.map((t) => <li><a href={t.url} style={`--note:${t.colors[0]};--on-note:${t.colors[1]}`}><b>{t.title}</b><span>{t.text}</span><i>{t.facts}</i></a></li>)}
+      </ul>
+    </section>
+  )}
   <section class="levels" id="notes">
     <div class="wrap">
       <h2>Hol tartasz most?</h2>

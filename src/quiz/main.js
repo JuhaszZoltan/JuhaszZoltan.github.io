@@ -1,6 +1,6 @@
 // A vizsgakvíz a böngészőben: választás, kitöltés, kiértékelés. Semmit sem ment: az oldal elhagyásával minden eltűnik.
 import { el } from '../practice/view.js';
-import { draw, isComplete, isEmpty, MAX_POINTS, score } from './rules.js';
+import { draw, isComplete, isEmpty, MAX_POINTS, mix, score, shuffle } from './rules.js';
 
 const PRACTICE_COUNT = 10; // ennyi kérdés jön, ha valaki egyetlen témát gyakorol
 const seen = new Set();
@@ -149,6 +149,9 @@ export function start(root, keep) {
     const topics = quiz.topics.map((t) => ({ ...t, points: points.filter((_, i) => quiz.questions[i].topic === t.id) })).filter((t) => t.points.length);
     const used = Math.max(1, Math.round(spent / 60000));
     const item = (i) => el('li', { class: 'question' }, review(quiz.questions[i], i, answers[i], points[i]));
+    // Az elrontott kérdések új sorrendben, óra és ponthatár nélkül; a full az eredeti teszt, az „Új teszt ugyanebből” ahhoz tér vissza.
+    const full = quiz.full ?? quiz;
+    const retry = () => fillIn({ title: `${full.title}: a hibásak újra`, topics: quiz.topics, minutes: 0, passPercent: 0, full, questions: shuffle(wrong.map((i) => quiz.questions[i])).map((q) => mix(q)) });
     show(el('div', { class: 'quiz-paper' },
       el('h1', { tabindex: '-1' }, `${percent}%`, quiz.passPercent > 0 && (percent >= quiz.passPercent ? ': eredményes' : ': még nem elég')),
       el('p', { class: 'lead' }, `${total} pontot szereztél, a legtöbb ${max} lehetett. `, expired ? 'Lejárt az idő, ezért az addig megadott válaszaidat értékeltem ki.' : `Nagyjából ${used} percig dolgoztál.`, quiz.passPercent > 0 && ` Az eredményes teszthez ${quiz.passPercent}% kell.`),
@@ -157,7 +160,9 @@ export function start(root, keep) {
       wrong.length > 0 ? el('section', {}, el('h2', {}, `Amit érdemes átnézned (${wrong.length})`), el('ol', { class: 'plain-list questions' }, wrong.map(item)))
         : el('p', { class: 'solved' }, 'Minden válaszod jó. Szép munka!'),
       right.length > 0 && el('details', { class: 'right-ones' }, el('summary', {}, `Amit jól tudtál (${right.length})`), el('ol', { class: 'plain-list questions' }, right.map(item))),
-      el('p', { class: 'quiz-end' }, el('button', { type: 'button', class: 'button first', onclick: () => { stage.hidden = true; home.hidden = false; begin(quiz); } }, 'Új teszt ugyanebből'), el('button', { type: 'button', class: 'button', onclick: goHome }, 'Másik teszt')),
+      el('p', { class: 'quiz-end' },
+        wrong.length > 0 && el('button', { type: 'button', class: 'button first', onclick: retry }, `Csak a hibásakat újra (${wrong.length})`),
+        el('button', { type: 'button', class: wrong.length ? 'button' : 'button first', onclick: () => { stage.hidden = true; home.hidden = false; begin(full); } }, 'Új teszt ugyanebből'), el('button', { type: 'button', class: 'button', onclick: goHome }, 'Másik teszt')),
       el('p', { class: 'count' }, 'Az eredményt nem mentem el: ha bezárod vagy frissíted az oldalt, eltűnik.')));
   }
 

@@ -10,6 +10,13 @@ export function shuffle(list, random = Math.random) {
   return result;
 }
 
+/** A kérdés a válaszaival új sorrendben. */
+export const mix = (q, random = Math.random) => ({
+  ...q,
+  ...(q.options && { options: shuffle(q.options, random) }),
+  ...(q.pairs && { pairs: shuffle(q.pairs, random), choices: shuffle([...q.pairs.map((p) => p.right), ...q.extra], random) }),
+});
+
 /** Témánként count kérdés; előbb azok, amelyek ebben a látogatásban még nem szerepeltek (seen). */
 export function draw(topics, seen, random = Math.random) {
   const picked = topics.flatMap(({ id, count, questions }) => {
@@ -17,11 +24,7 @@ export function draw(topics, seen, random = Math.random) {
     return [...mixed.filter((q) => !seen.has(q.id)), ...mixed.filter((q) => seen.has(q.id))].slice(0, count).map((q) => ({ ...q, topic: id }));
   });
   for (const q of picked) seen.add(q.id);
-  return shuffle(picked, random).map((q) => ({
-    ...q,
-    ...(q.options && { options: shuffle(q.options, random) }),
-    ...(q.pairs && { pairs: shuffle(q.pairs, random), choices: shuffle([...q.pairs.map((p) => p.right), ...q.extra], random) }),
-  }));
+  return shuffle(picked, random).map((q) => mix(q, random));
 }
 
 const tidy = (text) => text.normalize('NFC').trim().toLocaleLowerCase('hu').replace(/\s+/g, ' ');

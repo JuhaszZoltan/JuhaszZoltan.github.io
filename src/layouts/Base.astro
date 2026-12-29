@@ -77,11 +77,12 @@ const style = note && `--note:${note.color};--on-note:${note.onColor};--accent:$
     </div>
   </div>
 </footer>
-<dialog class="search" aria-label="Keresés a jegyzetekben" data-engine="/pagefind/pagefind.js">
+<dialog class="search" aria-label="Keresés az oldalon" data-engine="/pagefind/pagefind.js">
   <form>
     <input type="search" aria-label="Keresett szó" placeholder="Mit keresel?" autocomplete="off">
-    <select aria-label="Melyik jegyzetben?">
-      <option value="">Minden jegyzet</option>
+    <select aria-label="Hol keressek?">
+      <option value="">Mindenhol</option>
+      {isOpen('tasks') && <option value="Feladatbank" selected={current === 'tasks'}>Feladatbank</option>}
       {notes.map((n) => <option value={n.short} selected={n.slug === note?.slug}>{n.short}</option>)}
     </select>
     <button type="button" data-close>Bezárás</button>
