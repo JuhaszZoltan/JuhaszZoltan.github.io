@@ -282,4 +282,4 @@ export const taskBank = {
 };
 
 // Félkész oldalak: a nyilvános változatból kimaradnak, a menüpontjuk szürke. Ha egy elkészült, vedd ki innen.
-export const unfinishedPages = ['about', 'cv', 'credits', 'faq', 'blog', 'paths', 'tasks'];
+export const unfinishedPages = ['about', 'cv', 'credits', 'faq', 'blog', 'paths'];
