@@ -3,7 +3,7 @@ import { existsSync, readFileSync, statSync } from 'node:fs';
 import { extname, join, posix } from 'node:path';
 import { taskBank } from '../../notes.config.mjs';
 import { renderMarkdown } from './markdown.mjs';
-import { LANGUAGES, languageOf, markLanguages } from './languages.mjs';
+import { LANGUAGES, languageOf, markLanguages, variantsOf } from './languages.mjs';
 import { taskFiles } from './task-files.mjs';
 import { info, notes, renderText } from './notes.mjs';
 import { banks, reportErrors } from './unfinished.mjs';
@@ -20,8 +20,8 @@ export const LEVELS = [
 const size = (bytes) => (bytes < 1024 ? `${bytes} bájt` : `${Math.round(bytes / 1024)} KB`);
 
 const noteBySlug = (slug) => notes.find((n) => n.slug === slug);
-/** A feladat változatai a hozzájuk való jegyzettel; ha nincs megadva nyelv, egyetlen névtelen változat. */
-function variantsOf(topic, languages) {
+/** A változatok a hozzájuk való jegyzettel; ha nincs megadva nyelv, egyetlen névtelen változat. */
+function withNotes(topic, languages) {
   return (languages.length ? languages : [undefined]).map((id) => ({ id, note: noteBySlug(taskBank.languageNotes[id] ?? taskBank.notes[topic.id]) }));
 }
 const unique = (list) => [...new Set(list)].filter(Boolean);
@@ -31,7 +31,9 @@ function readTask(topic, task) {
   if (!LEVELS.some((l) => l.name === task.level)) throw new Error(`ismeretlen szint: ${task.level}`);
   const languages = task.languages ?? topic.languages ?? [], unknown = languages.filter((l) => !LANGUAGES[l]);
   if (unknown.length) throw new Error(`ismeretlen nyelv: ${unknown.join(', ')}`);
-  const several = languages.length > 1, variants = variantsOf(topic, languages);
+  const choice = variantsOf(languages), several = choice.length > 1;
+  // Kapcsoló nélkül egyetlen változat van, az első nyelv jegyzetével.
+  const variants = withNotes(topic, several ? choice : languages.slice(0, 1));
   const source = readFileSync(join(dir, path, 'README.md'), 'utf8').replaceAll('\r\n', '\n');
   // A cím és a rövid leírás a topics.json-ból kerül az oldal elejére.
   const body = source.replace(/^# .+\n+(?:\*\*.+\*\* Ajánlott idő: .+\n)?/, '');
@@ -39,7 +41,7 @@ function readTask(topic, task) {
   const media = `/media/tasks/${path}/`;
   const { sources, linkedImages, archives } = taskFiles(join(dir, path), source, languages);
   const files = [...sources, ...linkedImages]
-    .map((name) => ({ name, url: media + name, size: size(statSync(join(dir, path, name)).size), kind: extname(name).slice(1), language: several ? languageOf(name, languages) : undefined }));
+    .map((name) => ({ name, url: media + name, size: size(statSync(join(dir, path, name)).size), kind: extname(name).slice(1), language: several ? languageOf(name, choice) : undefined }));
   const linked = new Set();
   const resolveLink = (href) => {
     if (/^([a-z]+:|#)/i.test(href)) return notes.find((n) => n.repoUrl === href.replace(/\/$/, ''))?.url ?? href;
@@ -51,7 +53,7 @@ function readTask(topic, task) {
     linked.add(file.name);
     return file.url;
   };
-  const html = renderMarkdown(several ? markLanguages(body, languages) : body, { images: info.tasks?.images[path] ?? {}, resolveLink, title: task.title, shift: 0 });
+  const html = renderMarkdown(several ? markLanguages(body, choice) : body, { images: info.tasks?.images[path] ?? {}, resolveLink, title: task.title, shift: 0 });
   // A topics.json-ban álló, de a szövegből nem hivatkozott fájl elírt linkre utal.
   const missing = files.filter((f) => !linked.has(f.name)).map((f) => f.name);
   if (missing.length) throw new Error(`a szövegben nincs (ép) link erre: ${missing.join(', ')}`);

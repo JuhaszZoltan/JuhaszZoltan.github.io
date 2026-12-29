@@ -18,7 +18,7 @@ export async function getStaticPaths() {
 const { topic, task, to } = Astro.props;
 if (to) return Astro.redirect(to, 301);
 const issue = `${github}/${taskBank.repo}/issues/new?title=${encodeURIComponent(`${task.title}: `)}`;
-const languages = task.languages.length > 1 ? task.languages : [];
+const languages = task.variants.length > 1 ? task.variants.map((v) => v.id) : [];
 // Ha a változatoknak közös a jegyzete, a színek és a link nem váltanak.
 const ownNotes = task.notes.length > 1;
 // A lap színei a választott nyelv jegyzetéé; a html elem saját stílusát csak az !important írja felül.

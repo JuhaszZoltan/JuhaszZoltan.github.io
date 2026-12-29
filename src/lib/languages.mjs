@@ -13,6 +13,8 @@ export const LANGUAGES = {
   javascript: { name: 'JavaScript', where: 'JavaScriptben', files: /\.js$/ },
   typescript: { name: 'TypeScript', where: 'TypeScriptben', files: /\.ts$|^tsconfig\.json$/ },
 };
+/** A kapcsoló változatai. Ahol valamelyiknek nincs megszólítása (html-css és javascript egy lapon), ott a nyelvek csak a szűrőnek szólnak. */
+export const variantsOf = (languages) => (languages.length > 1 && languages.every((l) => LANGUAGES[l]?.where) ? languages : []);
 export const filterOf = (language) => LANGUAGES[language].filter ?? language;
 /** Amelyik változathoz egy fájl tartozik; ha mindegyikhez kell (adatfájl), undefined. */
 export const languageOf = (file, languages) => languages.find((l) => LANGUAGES[l].files?.test(file));
