@@ -1,11 +1,18 @@
 ---
 import '../styles/site.css';
+import Brand from '../components/Brand.astro';
 import PageLink from '../components/PageLink.astro';
+import ThemeButton from '../components/ThemeButton.astro';
 import { notes } from '../lib/notes.mjs';
 import { isOpen } from '../lib/unfinished.mjs';
 
 const { title, description, note = null, reader = null, current = '', paper = false } = Astro.props;
-const MENU = [...(isOpen('practice') ? [['practice', 'Gyakorlók']] : []), ...(isOpen('tasks') ? [['tasks', 'Feladatbank']] : []), ...(isOpen('quiz') ? [['quiz', 'Vizsgakvíz']] : []), ['updates', 'Frissítések'], ['faq', 'GYIK'], ['blog', 'Blog'], ['about', 'Bemutatkozás']];
+// Három csoport, közöttük elválasztó; az első a két legfontosabb.
+const MENU = [
+  [['notes', 'Jegyzetek'], ['quiz', 'Vizsgakvíz']],
+  [['practice', 'Gyakorlók'], ['tasks', 'Feladatbank']],
+  [['faq', 'GYIK'], ['blog', 'Blog'], ['about', 'Rólam']],
+].map((group) => group.filter(([key]) => !['quiz', 'practice', 'tasks'].includes(key) || isOpen(key))).filter((group) => group.length);
 const fullTitle = title === 'Juhász Zoltán' ? 'Juhász Zoltán: programozásjegyzetek' : `${title} · Juhász Zoltán`;
 const style = note && `--note:${note.color};--on-note:${note.onColor};--accent:${note.accent};--accent-dark:${note.accentDark}`;
 ---
@@ -37,30 +44,32 @@ const style = note && `--note:${note.color};--on-note:${note.onColor};--accent:$
 <header class:list={['top', note && 'colored', reader && 'reader']}>
   <div class="wrap">
     {reader ? (
-      <div class="crumbs"><a class="name" href="/">Juhász Zoltán</a><a href={note.url}>{note.title}</a></div>
+      <div class="crumbs"><Brand /><a href={note.url}>{note.title}</a></div>
       <div class="tools">
         <button type="button" data-nav-button aria-expanded="true">Tartalom</button>
         <button type="button" data-search-button>Keresés</button>
-        <button type="button" data-theme-button>Sötét</button>
+        <ThemeButton />
       </div>
-    ) : (
-      <a class="name" href="/">Juhász Zoltán</a>
+    ) : (<>
+      <Brand />
       <nav aria-label="Főmenü">
-        <a href="/#notes">Jegyzetek</a>
-        {MENU.map(([key, text]) => <PageLink page={key} current={current === key}>{text}</PageLink>)}
-        <div class="tools">
-          <button type="button" data-search-button>Keresés</button>
-          <button type="button" data-theme-button>Sötét</button>
-        </div>
+        {MENU.map((group) => <div>{group.map(([key, text]) => key === 'notes'
+          ? <a href="/#notes">{text}</a>
+          : <PageLink page={key} current={current === key}>{text}</PageLink>)}</div>)}
       </nav>
-    )}
+      <div class="tools">
+        <button type="button" data-search-button>Keresés</button>
+        <ThemeButton />
+      </div>
+    </>)}
   </div>
 </header>
 <div id="content"><slot /></div>
 <footer class="foot">
   <div class="wrap">
-    <p>A jegyzetek szabadon használhatók és továbbadhatók a forrás megjelölésével, nem kereskedelmi célra, azonos feltételekkel: <span class="nowrap"><a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.hu">CC BY-NC-SA 4.0</a>.</span></p>
+    <p>Juhász Zoltán jegyzetei szabadon használhatók és továbbadhatók a forrás megjelölésével, nem kereskedelmi célra, azonos feltételekkel: <span class="nowrap"><a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.hu">CC BY-NC-SA 4.0</a>.</span></p>
     <div>
+      <a href="/updates/">Frissítések</a>
       <a href="https://github.com/JuhaszZoltan">GitHub</a>
       <a href="https://www.linkedin.com/in/juhaszzoltan/">LinkedIn</a>
       <PageLink page="credits">Köszönetnyilvánítás</PageLink>

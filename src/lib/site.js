@@ -25,7 +25,7 @@ export function addCopyButtons(part) {
 /** Egy oldal elemeinek bekötése. */
 export function init() {
   const themeButton = $('[data-theme-button]');
-  const showTheme = () => { themeButton.textContent = root.dataset.theme === 'dark' ? 'Világos' : 'Sötét'; };
+  const showTheme = () => { themeButton.ariaLabel = themeButton.title = root.dataset.theme === 'dark' ? 'Világos mód' : 'Sötét mód'; };
   themeButton.addEventListener('click', () => {
     root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
     save('theme', root.dataset.theme);

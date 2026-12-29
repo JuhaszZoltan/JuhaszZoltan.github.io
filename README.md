@@ -25,7 +25,7 @@ A `.github/workflows/publish.yml` minden push után és naponta egyszer újraép
 | Mit szeretnél? | Hol? |
 |---|---|
 | jegyzetet felvenni, színt, leírást, rövid utat módosítani | `notes.config.mjs` |
-| bemutatkozást, önéletrajzot, gyakori kérdéseket írni | `src/content/*.md` |
+| a Rólam oldalt, önéletrajzot, gyakori kérdéseket írni | `src/content/*.md` |
 | blogbejegyzést írni | `src/content/blog/<cim-angolul>.md` |
 | a kinézeten változtatni | `src/styles/site.css` |
 | a jegyzetek Markdownjának feldolgozása | `src/lib/markdown.mjs`, `src/lib/notes.mjs` |

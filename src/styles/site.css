@@ -44,11 +44,25 @@ code, pre { font-family: var(--mono); font-variant-ligatures: none; }
 .top.reader .wrap { max-width: 1360px; padding-block: 6px; }
 .top a { color: inherit; text-decoration: none; display: inline-flex; align-items: center; min-height: 44px; }
 .top a:hover, .top a[aria-current] { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 7px; }
-.top .name { font: 750 21px var(--head); }
-.top nav, .top .tools { display: flex; flex-wrap: wrap; align-items: center; gap: 0 26px; font-size: 17px; }
+.top .brand { gap: 10px; font: 800 23px var(--head); letter-spacing: .01em; }
+.brand path:nth-child(1) { fill: #9CCDE8; }
+.brand path:nth-child(2) { fill: #F5C83A; }
+.brand path:nth-child(3) { fill: #2A3E9E; }
+:root[data-theme='dark'] .brand path:nth-child(3) { fill: #6C84E8; }
+:root .top.colored .brand path:nth-child(n) { fill: currentColor; }
+.top :is(nav, nav div, .tools) { display: flex; flex-wrap: wrap; align-items: center; gap: 0 24px; font-size: 17px; }
+.top nav { margin-right: auto; }
+.top nav div:first-child { font-weight: 750; }
+.top nav div + div::before { content: ''; width: 1.5px; height: 22px; background: currentColor; opacity: .45; }
 .top .tools { gap: 8px; }
+.top .theme { display: grid; place-items: center; width: 44px; padding: 0; }
+:root[data-theme='dark'] .theme .moon, :root:not([data-theme='dark']) .theme .sun { display: none; }
+@media (max-width: 990px) {
+  .top:not(.reader) nav { order: 1; flex-basis: 100%; }
+  .top nav div + div::before { display: none; }
+}
 .top button { font: inherit; font-size: 17px; color: inherit; background: transparent; min-height: 40px; padding: 0 14px; border: 1.5px solid currentColor; border-radius: 4px; cursor: pointer; }
-.top.reader .name { font-size: 18px; margin-right: 20px; }
+.top.reader .brand { font-size: 20px; margin-right: 20px; }
 .top.reader .crumbs { display: flex; flex-wrap: wrap; font-size: 17px; }
 
 /* Lábléc */
@@ -240,7 +254,7 @@ code, pre { font-family: var(--mono); font-variant-ligatures: none; }
   .top.reader .crumbs { width: 100%; }
 }
 
-/* Bemutatkozás, frissítések */
+/* Rólam, frissítések */
 .sheet { padding-block: 56px 88px; }
 .sheet h1 { font-size: max(min(10vw, 42px), min(6vw, 72px)); font-weight: 750; font-stretch: 92%; line-height: 1; letter-spacing: -.02em; margin-bottom: 28px; }
 .sheet .lead { max-width: 680px; font-size: 20px; line-height: 1.65; }
