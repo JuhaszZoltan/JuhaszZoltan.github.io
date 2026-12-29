@@ -15,7 +15,6 @@ const languages = Object.entries(LANGUAGES).filter(([id]) => topics.some((t) => 
 <main class="wrap sheet tasks">
   <h1>Feladatbank</h1>
   <p class="lead">Nagyobb feladatok, amelyeket a saját gépeden, a saját fejlesztőkörnyezetedben oldasz meg. Témánként a könnyebbtől haladnak a nehezebb felé. Ahol kell hozzájuk adatfájl vagy szkript, azt itt letöltheted.</p>
-  <nav class="topic-links" aria-label="Témák">{topics.map((t) => <a href={`#${t.id}`}>{t.title}</a>)}</nav>
   <div class="filters" hidden>
     {languages.length > 1 && (
       <div class="choice" role="group" aria-label="Szűrés nyelv szerint" data-filter="lang">
@@ -31,8 +30,13 @@ const languages = Object.entries(LANGUAGES).filter(([id]) => topics.some((t) => 
   </div>
   {topics.map((t) => (
     <section class="topic" id={t.id} style={t.note && `--note:${t.note.color}`}>
-      <h2>{t.title}</h2>
-      <p>{t.description}{t.taskNotes.length > 0 && <Fragment> A témához való jegyzet{t.taskNotes.length > 1 && 'ek'}: {t.taskNotes.map((n, i) => <Fragment>{i > 0 && ', '}<a href={n.url}>{n.title}</a></Fragment>)}.</Fragment>}</p>
+      <details>
+      <summary>
+        <h2>{t.title}</h2>
+        <span class="count">{t.tasks.length} feladat</span>
+        <span class="about">{t.description}</span>
+      </summary>
+      {t.taskNotes.length > 0 && <p>A témához való jegyzet{t.taskNotes.length > 1 && 'ek'}: {t.taskNotes.map((n, i) => <Fragment>{i > 0 && ', '}<a href={n.url}>{n.title}</a></Fragment>)}.</p>}
       <ul class:list={['plain-list', t.fromNote && 'compact']}>
         {t.tasks.map((x) => (
           <li data-level={levelOf(t, x)} data-lang={[...new Set(x.languages.map(filterOf))].join(' ')}>
@@ -42,6 +46,7 @@ const languages = Object.entries(LANGUAGES).filter(([id]) => topics.some((t) => 
           </li>
         ))}
       </ul>
+      </details>
     </section>
   ))}
   <div class="columns">
@@ -64,11 +69,14 @@ const languages = Object.entries(LANGUAGES).filter(([id]) => topics.some((t) => 
 </main>
 </Base>
 <script>
-// Szűrés nyelv és szint szerint: a nem illő feladat, az üresen maradt téma és a rá mutató link eltűnik. A cím megosztható (?lang=csharp&level=kezdő).
+// Szűrés nyelv és szint szerint: a nem illő feladat és az üresen maradt téma eltűnik, a többi téma kinyílik. A cím megosztható (?lang=csharp&level=kezdő).
 const filters = document.querySelector<HTMLElement>('.filters')!;
 const groups = [...filters.querySelectorAll<HTMLElement>('[data-filter]')];
 const tasks = [...document.querySelectorAll<HTMLElement>('.topic li')];
+const topics = [...document.querySelectorAll<HTMLElement>('.topic')];
 const chosen: Record<string, string> = {};
+// A kézzel kinyitott témák: egy feladatlapról visszatérve is nyitva maradnak.
+const opened = new Set<string>(JSON.parse(sessionStorage.getItem('open-topics') ?? '[]'));
 const fits = (task: HTMLElement, name: string, value: string) => value === '' || (task.dataset[name] ?? '').split(' ').includes(value);
 
 function show() {
@@ -78,9 +86,12 @@ function show() {
     const link = task.querySelector('a')!, all = task.dataset.lang!.split(' ');
     if (all.length > 1) link.search = all.includes(chosen.lang) ? `?lang=${chosen.lang}` : '';
   }
-  for (const topic of document.querySelectorAll<HTMLElement>('.topic')) {
-    topic.hidden = [...topic.querySelectorAll<HTMLElement>('li')].every((task) => task.hidden);
-    document.querySelector<HTMLElement>(`.topic-links a[href="#${topic.id}"]`)!.hidden = topic.hidden;
+  const filtered = Object.values(chosen).some(Boolean);
+  for (const topic of topics) {
+    const count = [...topic.querySelectorAll<HTMLElement>('li')].filter((task) => !task.hidden).length;
+    topic.hidden = count === 0;
+    topic.querySelector('.count')!.textContent = `${count} feladat`;
+    topic.querySelector('details')!.open = filtered || opened.has(topic.id);
   }
   // A gomb száma azt mutatja, hány feladat maradna vele, a másik szűrő mellett.
   for (const group of groups) {
@@ -106,6 +117,24 @@ for (const group of groups) {
     });
   }
 }
+for (const topic of topics) {
+  topic.querySelector('summary')!.addEventListener('click', () => {
+    if (Object.values(chosen).some(Boolean)) return;
+    // A kattintás pillanatában a régi állapot látszik.
+    if (topic.querySelector('details')!.open) opened.delete(topic.id); else opened.add(topic.id);
+    sessionStorage.setItem('open-topics', JSON.stringify([...opened]));
+  });
+}
+// A témára mutató link (#sql) ki is nyitja a témát.
+function openTarget() {
+  const topic = topics.find((t) => `#${t.id}` === location.hash);
+  if (!topic || topic.hidden) return;
+  opened.add(topic.id);
+  topic.querySelector('details')!.open = true;
+  topic.scrollIntoView();
+}
 show();
 filters.hidden = false;
+openTarget();
+addEventListener('hashchange', openTarget);
 </script>

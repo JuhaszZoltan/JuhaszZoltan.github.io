@@ -1,16 +1,22 @@
 /* Feladatbank; a .crumb és a .facts-line a practice.css-ben van */
-.topic-links { display: flex; flex-wrap: wrap; gap: 4px 28px; margin: 28px 0 8px; font: 650 19px/1.3 var(--head); }
-.topic-links a { display: inline-flex; align-items: center; min-height: 44px; }
-.filters { display: grid; gap: 12px; margin: 12px 0 0; }
+.filters { display: grid; gap: 12px; margin: 28px 0 32px; }
 .choice { display: flex; flex-wrap: wrap; gap: 8px; }
 .choice button { min-height: 44px; padding: 0 16px; border: 1.5px solid var(--line); border-radius: 22px; background: none; color: inherit; font: inherit; font-size: 17px; cursor: pointer; }
 .choice button:hover { border-color: var(--link); }
 .choice [aria-pressed='true'] { border-color: var(--link); background: var(--link); color: var(--bg); }
 .choice span { margin-left: 4px; font-size: 15px; font-variant-numeric: tabular-nums; }
 :is(.tasks, .task-sheet) [hidden] { display: none; }
-.topic { max-width: 900px; margin-top: 40px; padding-left: 28px; border-left: 14px solid var(--note, var(--line)); scroll-margin-top: 16px; }
-.tasks .topic h2 { margin: 0 0 8px; font-size: clamp(26px, 5vw, 34px); font-weight: 750; overflow-wrap: anywhere; }
-.topic > p { margin: 0 0 12px; max-width: 680px; }
+.topic { max-width: 900px; margin-top: 20px; padding-left: 28px; border-left: 14px solid var(--note, var(--line)); scroll-margin-top: 16px; }
+.topic summary { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 2px 20px; padding: 8px 0; list-style: none; cursor: pointer; }
+.topic summary::-webkit-details-marker { display: none; }
+.topic .count { font-size: 17px; color: var(--sub); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.topic .count::after { content: ''; display: inline-block; width: 9px; height: 9px; margin: 0 4px 4px 14px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.topic [open] > summary .count::after { margin-bottom: -2px; transform: rotate(225deg); }
+.topic .about { grid-column: 1 / -1; max-width: 680px; text-wrap: pretty; }
+@media (max-width: 600px) { .topic summary { grid-template-columns: 1fr; } .topic .count::after { margin-left: 10px; } }
+.topic summary:hover h2 { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.tasks .topic h2 { margin: 0; font-size: clamp(23px, 4vw, 28px); font-weight: 750; overflow-wrap: anywhere; }
+.topic details > p { margin: 4px 0 16px; max-width: 680px; }
 .topic li { padding: 16px 0 14px; border-top: 1px solid var(--line); }
 .topic h3 { font-size: 22px; font-weight: 700; }
 .topic h3 a { display: inline-block; padding-block: 4px; }
