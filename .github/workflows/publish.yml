@@ -33,6 +33,7 @@ jobs:
       - run: npm run prepare-notes
       - run: npm run build
       - run: npm run check -- --public
+      - run: npm run check-exercises -- csharp # a motor itt épül, ezért itt is ki kell próbálni
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
