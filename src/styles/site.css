@@ -51,7 +51,7 @@ code, pre { font-family: var(--mono); font-variant-ligatures: none; }
 :root[data-theme='dark'] .brand path:nth-child(3) { fill: #6C84E8; }
 :root .top.colored .brand path:nth-child(n) { fill: currentColor; }
 .top :is(nav, nav div, .tools) { display: flex; flex-wrap: wrap; align-items: center; gap: 0 24px; font-size: 17px; }
-.top nav { margin-right: auto; }
+.top nav { margin-left: auto; }
 .top nav div:first-child { font-weight: 750; }
 .top nav div + div::before { content: ''; width: 1.5px; height: 22px; background: currentColor; opacity: .45; }
 .top .tools { gap: 8px; }
