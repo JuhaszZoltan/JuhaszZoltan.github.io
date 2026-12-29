@@ -11,7 +11,7 @@ const { dir } = banks.tasks;
 /** A szintek a könnyebbtől a nehezebb felé, a feladatbank oldalán álló magyarázattal. */
 export const LEVELS = [
   { name: 'kezdő', text: 'a téma első óráihoz való, tippekkel vagy részletes útmutatóval.' },
-  { name: 'alapvizsga', text: 'akkora feladat, mint az ágazati alapvizsga egy feladata.' },
+  { name: 'alapvizsga', text: 'akkora feladat, mint az ágazati alapvizsga egyik része (weboldal, Python-program vagy hálózat).' },
   { name: 'középhaladó', text: 'a téma alapjait már önállóan használod.' },
   { name: 'vizsgaszint', text: 'a becslésem szerint akkora falat, mint a technikusi vizsga hasonló része.' },
   { name: 'haladó', text: 'annál hosszabb vagy összetettebb.' },
