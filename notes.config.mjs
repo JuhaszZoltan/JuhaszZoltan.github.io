@@ -196,10 +196,22 @@ export const notes = [
     title: 'Git és GitHub lépésről lépésre',
     short: 'DevTools – Git, GitHub',
     main: 'github-guide.md',
-    pdfPages: 73,
+    pdfPages: 79,
     color: '#F08A24', onColor: '#15202B', accent: '#9A4B00', accentDark: '#FFB870',
     summary: 'Képernyőképes útmutató a fiók létrehozásától a beadott repóig és a csoportmunkáig, VS Code-hoz és Visual Studióhoz.',
     needs: 'Visual Studio Code vagy Visual Studio 2026, és Git.',
+  },
+  {
+    slug: 'project-teamwork',
+    repo: 'ProjectTeamwork2027',
+    title: 'Projektmunka csapatban: az ötlettől a vizsgaremekig',
+    short: 'Projektmunka – Teamwork',
+    main: 'project-teamwork-notes.md',
+    pdfPages: 20,
+    color: '#B9B4DC', onColor: '#15202B', accent: '#574F94', accentDark: '#C9C4EC',
+    summary: 'Két-három fős csapatoknak: tervezés, szerepek, Scrum és Kanban, végül a vizsgaremek leadása és bemutatása.',
+    needs: 'Program nem kell. Az 1–3. és az 5. fejezet az ágazati alapvizsgához is jó.',
+    download: '',
   },
   {
     slug: 'developer-english',
@@ -222,7 +234,7 @@ export const startingPoints = [
   { title: 'A C# alapjai megvannak', notes: ['windows-forms', 'wpf', 'xunit', 'maui', 'aspnet-web-api', 'aspnet-mvc', 'unity-2d', 'godot'] },
   { title: 'A HTML és a CSS már megy', notes: ['javascript'] },
   { title: 'A HTML, a CSS és a JavaScript már megy', notes: ['angular'] },
-  { title: 'Bármikor jól jön', notes: ['sql-databases', 'git-github', 'developer-english'] },
+  { title: 'Bármikor jól jön', notes: ['sql-databases', 'git-github', 'project-teamwork', 'developer-english'] },
 ];
 
 // Tanulási utak. Egy lépés vagy jegyzet (note), vagy olyan téma, amelyhez itt még nincs jegyzet (missing).

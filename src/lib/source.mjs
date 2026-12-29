@@ -36,7 +36,14 @@ function joinFolders(dir, intro) {
   return [lead.replace(volume, '').replace('{{chapters}}', () => table).replace('{{license}}', () => used), ...bodies].join('\n\n');
 }
 
-export const readNote = (dir, note) => (note.folders ? joinFolders(dir, note.folders.intro) : read(dir, note.main));
+/** Rövid jegyzetnél csak a cím egyes szintű, a fejezetek már „## …” címsorok: ezek egy szinttel feljebb kerülnek. */
+function promoteHeadings(text) {
+  const pieces = text.split(/^(```.*\n[\s\S]*?^```$)/m);
+  if (pieces.filter((_, i) => i % 2 === 0).join('').match(/^# /gm)?.length !== 1) return text;
+  return pieces.map((piece, i) => (i % 2 ? piece : piece.replace(/^#(#+ .+)$/gm, (line, rest) => (line === '## A jegyzetről' ? line : rest)))).join('');
+}
+
+export const readNote = (dir, note) => (note.folders ? joinFolders(dir, note.folders.intro) : promoteHeadings(read(dir, note.main)));
 
 // „[0.5.0] – 2026-12-28”, vagy csak „0.5.0”.
 export const RELEASE_TITLE = /^\[?(\d[\d.]*)\]?(?: – (\d{4}-\d{2}-\d{2}))?/;

@@ -62,7 +62,7 @@ function parseChapterTitle(title) {
   if (m) return { number: m[1], slug: m[1].padStart(2, '0'), title: capitalize(m[2]) };
   m = title.match(/^([A-Z])(?:\.? függelék)? – (.+)$/) ?? title.match(/^([A-Z]) (?:függelék|kiegészítő): (.+)$/) ?? title.match(/^([A-Z])\. (.+)$/);
   if (m) return { number: m[1], slug: m[1].toLowerCase(), title: capitalize(m[2]) };
-  return { number: '', slug: { 'Függelék': 'appendix', 'Fogalomtár': 'glossary' }[title] ?? slugify(title), title };
+  return { number: '', slug: { 'Függelék': 'appendix', 'Fogalomtár': 'glossary', 'Gyakorló feladatok': 'practice', 'Források': 'sources' }[title] ?? slugify(title), title };
 }
 
 /** A címsor horgonya, ahogy a GitHub képzi. */
