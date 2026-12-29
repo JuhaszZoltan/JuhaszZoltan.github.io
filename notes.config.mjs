@@ -4,7 +4,7 @@
 // route: a "rövid út" fejezetei, ha a jegyzetnek van ilyenje.
 // folders: ha minden fejezet külön fájlban van (main helyett); intro: a bevezető fájlja, a sorrend a README.md táblázatából jön.
 // games: ebből a fájlból derül ki, mely játékok tölthetők le a kiadás oldaláról Windowsra.
-// download: mi van még a kiadás oldalán a PDF mellett.
+// download: mi van még a kiadás oldalán a PDF mellett; '' = csak a PDF.
 // project: a jegyzetben épülő mintajáték repója és tervdokumentuma. playUrl: ahol játszható; amíg üres, a link szürke.
 export const github = 'https://github.com/JuhaszZoltan';
 
@@ -78,7 +78,7 @@ export const notes = [
     title: '.NET MAUI: WinFormsból mobilra',
     short: '.NET MAUI',
     main: 'maui-notes.md',
-    pdfPages: 161,
+    pdfPages: 162,
     color: '#6C3AA8', onColor: '#FFFFFF', accent: '#6C3AA8', accentDark: '#CDB2F0',
     summary: 'Mobilalkalmazás C#-ban azoknak, akik a Windows Forms alapjait már ismerik. Ugyanaz a kód Androidon és Windowson.',
     needs: 'Visual Studio 2026 a .NET MAUI munkacsomaggal, .NET 10 és egy Android-emulátor.',
@@ -146,6 +146,7 @@ export const notes = [
     color: '#B02A4C', onColor: '#FFFFFF', accent: '#B02A4C', accentDark: '#F5A3B7',
     summary: 'Teljes webalkalmazás egy kézművesháznak az első oldaltól a közzétételig, majd tovább a webáruházig és az üzemeltetésig.',
     needs: 'Visual Studio 2026 az ASP.NET munkacsomaggal, .NET 10 és a vele települő LocalDB.',
+    download: 'a mintaprogramok és a feladatok fájljai is, két zipben',
   },
   {
     slug: 'angular',
@@ -206,6 +207,7 @@ export const notes = [
     color: '#5F6B1A', onColor: '#FFFFFF', accent: '#5A6618', accentDark: '#CBD67A',
     summary: 'Hibajegyen, pull requesten, vizsgabemutatón és állásinterjún gyakoroltatja az angolt, önálló felkészüléshez is.',
     needs: 'Program nem kell. A célszint B1, a fejezetek egymás nélkül is érthetők.',
+    download: '',
   },
 ];
 
