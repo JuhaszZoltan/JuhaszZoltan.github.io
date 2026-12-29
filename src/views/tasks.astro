@@ -2,23 +2,29 @@
 import Base from '../layouts/Base.astro';
 import '../styles/practice.css';
 import '../styles/tasks.css';
-import { loadTasks } from '../lib/tasks.mjs';
+import { LEVELS, loadTasks } from '../lib/tasks.mjs';
 import { isOpen } from '../lib/unfinished.mjs';
 
 const topics = loadTasks();
+const levelOf = (topic, task) => task.level ?? topic.level;
+const levels = LEVELS.map((l) => ({ ...l, count: topics.reduce((n, t) => n + t.tasks.filter((x) => levelOf(t, x) === l.name).length, 0) }));
 ---
 <Base title="Feladatbank" description="Nagyobb programozási feladatok témánként, letölthető forrásfájlokkal: C#, Windows Forms, ASP.NET Core Web API, Python." paper current="tasks">
 <main class="wrap sheet tasks">
   <h1>Feladatbank</h1>
   <p class="lead">Nagyobb feladatok, amelyeket a saját gépeden, a saját fejlesztőkörnyezetedben oldasz meg. Témánként a könnyebbtől haladnak a nehezebb felé. Ahol kell hozzájuk adatfájl vagy szkript, azt itt letöltheted.</p>
   <nav class="topic-links" aria-label="Témák">{topics.map((t) => <a href={`#${t.id}`}>{t.title}</a>)}</nav>
+  <div class="level-filter" role="group" aria-label="Szűrés szint szerint" hidden>
+    <button type="button" data-level="" aria-pressed="true">Minden szint</button>
+    {levels.filter((l) => l.count).map((l) => <button type="button" data-level={l.name} aria-pressed="false">{l.name} <span>{l.count}</span></button>)}
+  </div>
   {topics.map((t) => (
     <section class="topic" id={t.id} style={t.note && `--note:${t.note.color}`}>
       <h2>{t.title}</h2>
       <p>{t.description}{t.note && !t.fromNote && <Fragment> A témához való jegyzet: <a href={t.note.url}>{t.note.title}</a>.</Fragment>}</p>
       <ul class:list={['plain-list', t.fromNote && 'compact']}>
         {t.tasks.map((x) => (
-          <li>
+          <li data-level={levelOf(t, x)}>
             <h3><a href={x.url}>{x.title}</a></h3>
             {x.summaryHtml && <p set:html={x.summaryHtml} />}
             {x.level && <p class="facts-line">{x.level}, {x.time}{x.files.length > 0 && `, ${x.files.length} forrásfájl`}</p>}
@@ -30,7 +36,7 @@ const topics = loadTasks();
   <div class="columns">
     <section>
       <h2>Mit jelent a szint?</h2>
-      <p><b>Kezdő:</b> a téma első óráihoz való, tippekkel vagy részletes útmutatóval. <b>Középhaladó:</b> a téma alapjait már önállóan használod. <b>Vizsgaszint:</b> a becslésem szerint akkora falat, mint a technikusi vizsga hasonló része. <b>Haladó:</b> annál hosszabb vagy összetettebb.</p>
+      <ul class="plain-list links">{levels.filter((l) => l.count).map((l) => <li><b>{l.name[0].toUpperCase() + l.name.slice(1)}:</b> {l.text}</li>)}</ul>
       <p>Az idő becslés, nem határidő.</p>
     </section>
     <section>
@@ -46,3 +52,19 @@ const topics = loadTasks();
   </div>
 </main>
 </Base>
+<script>
+// Szűrés szint szerint: a nem illő feladat, az üresen maradt téma és a rá mutató link eltűnik.
+const filter = document.querySelector('.level-filter');
+const buttons = [...filter.querySelectorAll('button')];
+const choose = (level) => {
+  for (const b of buttons) b.setAttribute('aria-pressed', String(b.dataset.level === level));
+  for (const topic of document.querySelectorAll('.topic')) {
+    const tasks = [...topic.querySelectorAll('li')];
+    for (const task of tasks) task.hidden = level !== '' && task.dataset.level !== level;
+    topic.hidden = tasks.every((task) => task.hidden);
+    document.querySelector(`.topic-links a[href="#${topic.id}"]`).hidden = topic.hidden;
+  }
+};
+for (const b of buttons) b.addEventListener('click', () => choose(b.dataset.level));
+filter.hidden = false;
+</script>

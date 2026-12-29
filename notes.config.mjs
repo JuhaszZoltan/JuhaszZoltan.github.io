@@ -274,10 +274,10 @@ export const quizBank = 'ExamQuizBank';
 // A feladatbank repója, és hogy melyik témájához melyik jegyzet való (ennek a színét is kapja).
 export const taskBank = {
   repo: 'CodingTaskBank',
-  notes: { 'csharp-file-reading': 'csharp-console', 'csharp-linq': 'csharp-console', winforms: 'windows-forms', 'aspnet-api': 'aspnet-web-api', 'aspnet-mvc': 'aspnet-mvc', wpf: 'wpf', maui: 'maui', python: 'python', sql: 'sql-databases' },
+  notes: { 'csharp-basics': 'csharp-console', 'csharp-file-reading': 'csharp-console', 'csharp-linq': 'csharp-console', winforms: 'windows-forms', 'aspnet-api': 'aspnet-web-api', 'aspnet-mvc': 'aspnet-mvc', wpf: 'wpf', maui: 'maui', xunit: 'xunit', python: 'python', sql: 'sql-databases', 'html-css': 'web-basics', javascript: 'javascript' },
   // Jegyzetben álló teljes feladatsorok, amelyekre a lista a végén mutat.
   fromNotes: [
-    { note: 'python', chapter: 'E', title: 'Python: teljes vizsgafeladatsorok', description: 'Tizenöt feladatsor az ágazati alapvizsga programozás részéhez, egyenként 60 percre, a könnyebbtől a nehezebb felé. Ezek a Python-jegyzetben vannak, a végükön ott a megoldás is.' },
+    { note: 'python', chapter: 'E', level: 'alapvizsga', title: 'Python: teljes vizsgafeladatsorok', description: 'Tizenöt feladatsor az ágazati alapvizsga programozás részéhez, egyenként 60 percre, a könnyebbtől a nehezebb felé. Ezek a Python-jegyzetben vannak, a végükön ott a megoldás is.' },
   ],
 };
 

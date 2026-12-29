@@ -1,6 +1,12 @@
 /* Feladatbank; a .crumb és a .facts-line a practice.css-ben van */
 .topic-links { display: flex; flex-wrap: wrap; gap: 4px 28px; margin: 28px 0 8px; font: 650 19px/1.3 var(--head); }
 .topic-links a { display: inline-flex; align-items: center; min-height: 44px; }
+.level-filter { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; }
+.level-filter button { min-height: 44px; padding: 0 16px; border: 1.5px solid var(--line); border-radius: 22px; background: none; color: inherit; font: inherit; font-size: 17px; cursor: pointer; }
+.level-filter button:hover { border-color: var(--link); }
+.level-filter [aria-pressed='true'] { border-color: var(--link); background: var(--link); color: var(--bg); }
+.level-filter span { margin-left: 4px; font-size: 15px; font-variant-numeric: tabular-nums; }
+.tasks [hidden] { display: none; }
 .topic { max-width: 900px; margin-top: 40px; padding-left: 28px; border-left: 14px solid var(--note, var(--line)); scroll-margin-top: 16px; }
 .tasks .topic h2 { margin: 0 0 8px; font-size: clamp(26px, 5vw, 34px); font-weight: 750; overflow-wrap: anywhere; }
 .topic > p { margin: 0 0 12px; max-width: 680px; }

@@ -8,10 +8,19 @@ import { banks, reportErrors } from './unfinished.mjs';
 
 const { dir } = banks.tasks;
 const IMAGE = /\.(png|jpe?g|svg)$/i;
+/** A szintek a könnyebbtől a nehezebb felé, a feladatbank oldalán álló magyarázattal. */
+export const LEVELS = [
+  { name: 'kezdő', text: 'a téma első óráihoz való, tippekkel vagy részletes útmutatóval.' },
+  { name: 'alapvizsga', text: 'akkora feladat, mint az ágazati alapvizsga egy feladata.' },
+  { name: 'középhaladó', text: 'a téma alapjait már önállóan használod.' },
+  { name: 'vizsgaszint', text: 'a becslésem szerint akkora falat, mint a technikusi vizsga hasonló része.' },
+  { name: 'haladó', text: 'annál hosszabb vagy összetettebb.' },
+];
 const size = (bytes) => (bytes < 1024 ? `${bytes} bájt` : `${Math.round(bytes / 1024)} KB`);
 
 function readTask(topic, task) {
   const path = `${topic.id}/${task.id}`;
+  if (!LEVELS.some((l) => l.name === task.level)) throw new Error(`ismeretlen szint: ${task.level}`);
   const source = readFileSync(join(dir, path, 'README.md'), 'utf8').replaceAll('\r\n', '\n');
   // A cím és a rövid leírás a topics.json-ból kerül az oldal elejére.
   const body = source.replace(/^# .+\n+(?:\*\*.+\*\* Ajánlott idő: .+\n)?/, '');
@@ -59,6 +68,6 @@ export function loadTasks() {
   }));
   reportErrors('feladatbank', errors);
   for (const topic of topics) topic.tasks.forEach((t, i) => { t.prev = topic.tasks[i - 1]; t.next = topic.tasks[i + 1]; });
-  const more = taskBank.fromNotes.map((m) => ({ ...m, id: m.note, note: notes.find((n) => n.slug === m.note), tasks: readNoteTasks(m), fromNote: true }));
+  const more = taskBank.fromNotes.map((m) => ({ ...m, id: `${m.note}-exams`, note: notes.find((n) => n.slug === m.note), tasks: readNoteTasks(m), fromNote: true }));
   return (loaded = [...topics.filter((t) => t.tasks.length), ...more]);
 }
