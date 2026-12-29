@@ -6,10 +6,12 @@ import Cv from '../views/cv.astro';
 import Faq from '../views/faq.astro';
 import Paths from '../views/paths.astro';
 import Practice from '../views/practice.astro';
+import Quiz from '../views/quiz.astro';
+import Tasks from '../views/tasks.astro';
 import { isOpen } from '../lib/unfinished.mjs';
 
-const VIEWS = { about: About, blog: Blog, credits: Credits, cv: Cv, faq: Faq, paths: Paths, practice: Practice };
-export const getStaticPaths = () => ['about', 'blog', 'credits', 'cv', 'faq', 'paths', 'practice'].filter(isOpen).map((page) => ({ params: { page } }));
+const VIEWS = { about: About, blog: Blog, credits: Credits, cv: Cv, faq: Faq, paths: Paths, practice: Practice, quiz: Quiz, tasks: Tasks };
+export const getStaticPaths = () => ['about', 'blog', 'credits', 'cv', 'faq', 'paths', 'practice', 'quiz', 'tasks'].filter(isOpen).map((page) => ({ params: { page } }));
 const View = VIEWS[Astro.params.page];
 ---
 <View />

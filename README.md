@@ -36,6 +36,11 @@ A `.github/workflows/publish.yml` minden push után és naponta egyszer újraép
 | a mermaid-ábrák színe, betűje | `scripts/diagrams.mjs`; az elhelyezésük: `src/styles/site.css` (`.diagram`) |
 | interaktív gyakorlófeladatot írni vagy javítani | `src/exercises/`, a formátum: [`src/exercises/README.md`](src/exercises/README.md); próba: `npm run build-practice`, `npm run check-exercises` |
 | a gyakorlók szerkesztője, futtatása, ellenőrzése | `src/practice/`, a kinézete: `src/styles/practice.css` |
+| vizsgakvíz-kérdést írni vagy javítani | az `ExamQuizBank` repóban, a formátum az ottani README-ben; az a kérdés, amelyiknek nem létező fejezetre mutat a linkje, kimarad |
+| a vizsgakvíz sorsolása, pontozása, felülete | `src/quiz/` (próba: `node --test src/quiz/rules.test.js`), `src/lib/quiz.mjs`, `src/views/quiz.astro`, a kinézete: `src/styles/quiz.css` |
+| feladatot írni vagy javítani a feladatbankba | a `CodingTaskBank` repóban, a felépítés az ottani README-ben; a témák jegyzete és színe: `notes.config.mjs` (`taskBank`) |
+| a feladatbank oldalai | `src/lib/tasks.mjs`, `src/views/tasks.astro`, `src/pages/tasks/`, a kinézetük: `src/styles/tasks.css` |
+| a két külön repó hibája | a hibás kérdés vagy feladat kimarad, az oldal többi része kikerül; a figyelmeztetés a futás összefoglalójában áll. Szigorú próba: `STRICT_BANKS=1`, helyi mappából: `QUIZ_BANK`, `TASK_BANK` |
 | melyik fájlnévből lesz link a GitHubra | `src/lib/notes.mjs` (`fileUrl`); a célokat a `check` ellenőrzi |
 
 ## Licenc

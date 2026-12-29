@@ -1,0 +1,72 @@
+---
+import Base from '../layouts/Base.astro';
+import '../styles/practice.css';
+import '../styles/quiz.css';
+import { github, quizBank } from '../../notes.config.mjs';
+import { loadQuiz } from '../lib/quiz.mjs';
+
+// A [page].astro minden oldalnál betölti ezt a nézetet is, a kérdésbankra viszont csak itt van szükség.
+const COLORS = [['#F5C83A', '#15202B'], ['#2A3E9E', '#FFFFFF']];
+const exams = loadQuiz().map((exam) => ({ ...exam, topics: exam.topics.map(({ questions, ...t }) => ({ ...t, available: questions.length })) }));
+const drawn = (exam) => exam.topics.reduce((sum, t) => sum + Math.min(t.count, t.available), 0);
+const planned = (exam) => exam.topics.reduce((sum, t) => sum + t.count, 0);
+// Félkész vizsgából nem indul teszt: két kérdésből nem mondható ki, hogy eredményes.
+const ready = (exam) => drawn(exam) === planned(exam);
+const setup = { data: '/quiz/data/', issues: `${github}/${quizBank}/issues/new`, exams };
+---
+<Base title="Vizsgakvíz" description="Próbateszt az informatikai ágazati alapvizsgához és a szoftverfejlesztő és -tesztelő szakmai vizsgához, azonnali kiértékeléssel." paper current="quiz">
+<main class="quiz" data-quiz>
+  <script is:inline type="application/json" set:html={JSON.stringify(setup).replaceAll('<', '\\u003c')} />
+  <div class="wrap sheet quiz-home">
+    <h1 tabindex="-1">Vizsgakvíz</h1>
+    <p class="lead">Próbateszt az alapvizsgához és a szakmai vizsgához. A kérdéseket minden alkalommal újra sorsolom, a témák aránya a képzési és kimeneti követelményt (KKK) követi.</p>
+    <ul class="plain-list subjects">
+      {exams.map((exam, i) => (
+        <li style={`--note:${COLORS[i][0]};--on-note:${COLORS[i][1]}`}>
+          <button type="button" data-exam={exam.id} disabled={!ready(exam)}>
+            <b>{exam.title}</b>
+            <span>{exam.subtitle}</span>
+            <span class="facts">{ready(exam) ? `${planned(exam)} kérdés, ${exam.minutes} perc` : 'Hamarosan'}</span>
+          </button>
+          {!ready(exam) && <p class="count">Ez a teszt még készül: {planned(exam)} kérdés és {exam.minutes} perc lesz.{drawn(exam) > 0 && ' A kész témáit lejjebb már gyakorolhatod.'}</p>}
+          <details>
+            <summary>Miből hány kérdés jön?</summary>
+            <table><tbody>{exam.topics.map((t) => <tr><td>{t.title}</td><td class="number">{t.count}</td></tr>)}</tbody></table>
+          </details>
+        </li>
+      ))}
+    </ul>
+    <p class="quiz-clock"><label><input type="checkbox" name="clock" checked /> Fusson az óra, és ha lejár, a teszt magától véget ér</label></p>
+    <form class="one-topic">
+      <h2>Inkább egy témát gyakorolnál?</h2>
+      <p>Tíz kérdés ugyanabból a témából, idő nélkül.</p>
+      <div>
+        <select aria-label="A téma">
+          {exams.map((exam) => <optgroup label={exam.title}>{exam.topics.map((t) => <option value={`${exam.id}/${t.id}`} disabled={t.available === 0}>{t.title}{t.available === 0 && ' (hamarosan)'}</option>)}</optgroup>)}
+        </select>
+        <button type="submit" class="button">Gyakorlom</button>
+      </div>
+    </form>
+    <p class="quiz-message" role="status"></p>
+    <div class="columns">
+      <section>
+        <h2>Hogyan pontozom?</h2>
+        <p>Egy kérdés 2 pont. Ahol több jó válasz van, vagy párosítani kell, ott 1 pontot kapsz, ha legalább a fele megvan. A több jó válaszos kérdésnél ehhez több jó jelölés kell, mint hibás. Hibás jelöléssel teljes pont nem jár.</p>
+      </section>
+      <section>
+        <h2>Mi lesz a végén?</h2>
+        <p>Megkapod az eredményed témánként. Minden elrontott kérdésnél ott a jó válasz, hogy miért az, és hol nézhetsz utána. Semmit nem mentek el: ha elhagyod az oldalt, eltűnik.</p>
+      </section>
+      <section>
+        <h2>Ezek a vizsga kérdései?</h2>
+        <p>Nem. A témák és az arányok a KKK-ból valók, a kérdések saját készítésűek, nem hivatalosak.</p>
+      </section>
+    </div>
+  </div>
+  <div class="quiz-stage" hidden></div>
+</main>
+<script>
+import { start } from '../quiz/main.js';
+start(document.querySelector('[data-quiz]'), window.quizKeep);
+</script>
+</Base>

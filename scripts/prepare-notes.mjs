@@ -2,13 +2,15 @@
 // Használat: npm run prepare-notes            (minden jegyzet)
 //            npm run prepare-notes -- python  (csak a megadottak)
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { cpus } from 'node:os';
 import { dirname, extname, join } from 'node:path';
 import sharp from 'sharp';
-import { github, notes } from '../notes.config.mjs';
+import { github, notes, quizBank, taskBank } from '../notes.config.mjs';
 import { renderDiagrams } from './diagrams.mjs';
 import { readNote, undatedReleases } from '../src/lib/source.mjs';
+import { banks, isWanted } from '../src/lib/unfinished.mjs';
+import { warn } from '../src/lib/warn.mjs';
 
 const MAX_WIDTH = 1600;
 const only = process.argv.slice(2);
@@ -132,5 +134,37 @@ for (const note of notes) {
   const images = await convertImages(dir, note.slug, text);
   info[note.slug] = { tag, images, diagrams: await renderDiagrams(text), games: note.games ? await findGames(dir, note, tag) : [], dates: findDates(dir) };
   console.log(`${note.slug}: ${tag}, ${Object.keys(images).length} kép`);
+}
+
+/** A külön repóból épülő oldalaknak nincs kiadásuk: mindig a repó mostani állapota kerül az oldalra. */
+function cloneBank(page, repo) {
+  if (process.env[page === 'quiz' ? 'QUIZ_BANK' : 'TASK_BANK']) return;
+  rmSync(banks[page].dir, { recursive: true, force: true });
+  git('clone', '--quiet', '--depth', '1', `${github}/${repo}.git`, banks[page].dir);
+  console.log(`${page}: ${git('-C', banks[page].dir, 'rev-parse', '--short', 'HEAD').trim()}`);
+}
+
+/** A feladatok képei és letölthető forrásfájljai a public/media/tasks mappába kerülnek. */
+async function prepareTasks() {
+  const { dir } = banks.tasks;
+  rmSync(join('public', 'media', 'tasks'), { recursive: true, force: true });
+  info.tasks = { images: {} };
+  for (const topic of JSON.parse(readFileSync(join(dir, banks.tasks.list), 'utf8')).topics) {
+    for (const task of topic.tasks) {
+      const path = `${topic.id}/${task.id}`, from = join(dir, path), to = join('public', 'media', 'tasks', path);
+      if (!existsSync(join(from, 'README.md'))) continue;
+      info.tasks.images[path] = await convertImages(from, `tasks/${path}`, readFileSync(join(from, 'README.md'), 'utf8'));
+      for (const e of readdirSync(from, { withFileTypes: true })) if (e.isFile() && e.name !== 'README.md') copyFileSync(join(from, e.name), join(to, e.name));
+    }
+  }
+}
+
+for (const [page, repo, prepare] of [['quiz', quizBank], ['tasks', taskBank.repo, prepareTasks]]) {
+  if (!isWanted(page) || (only.length && !only.includes(page))) continue;
+  // Ha nem sikerül, csak ez az oldal marad ki.
+  try { cloneBank(page, repo); await prepare?.(); } catch (error) {
+    if (process.env.STRICT_BANKS) throw error;
+    warn(`${repo}: ${error.message}`);
+  }
 }
 writeFileSync(infoFile, JSON.stringify(info, null, 1));

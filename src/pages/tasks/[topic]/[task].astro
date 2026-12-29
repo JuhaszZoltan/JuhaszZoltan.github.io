@@ -1,0 +1,32 @@
+---
+import Base from '../../../layouts/Base.astro';
+import '../../../styles/practice.css';
+import '../../../styles/tasks.css';
+import { github, taskBank } from '../../../../notes.config.mjs';
+import { isOpen } from '../../../lib/unfinished.mjs';
+
+export const getStaticPaths = async () => (isOpen('tasks') ? (await import('../../../lib/tasks.mjs')).loadTasks() : []).filter((t) => !t.fromNote)
+  .flatMap((topic) => topic.tasks.map((task) => ({ params: { topic: topic.id, task: task.id }, props: { topic, task } })));
+const { topic, task } = Astro.props;
+const issue = `${github}/${taskBank.repo}/issues/new?title=${encodeURIComponent(`${task.title}: `)}`;
+---
+<Base title={`${task.title} · ${topic.title}`} description={task.summary.replaceAll('`', '')} note={topic.note} paper>
+<main class="wrap task-sheet">
+  <p class="crumb"><a href="/tasks/">Feladatbank</a> <span aria-hidden="true">/</span> <a href={`/tasks/#${topic.id}`}>{topic.title}</a></p>
+  <h1>{task.title}</h1>
+  <p class="lead" set:html={task.summaryHtml} />
+  <p class="facts-line">{task.level}, {task.time}</p>
+  {task.files.length > 0 && (
+    <div class="downloads">
+      <h2>{task.files.length > 1 ? 'Forrásfájlok' : 'Forrásfájl'}</h2>
+      <ul class="plain-list">{task.files.map((f) => <li><a class="button" href={f.url} download={f.name}>{f.name}</a> <span>{f.size}</span></li>)}</ul>
+    </div>
+  )}
+  <div class="text" set:html={task.html} />
+  <nav class="pager" aria-label="Lapozás">
+    {task.prev && <a href={task.prev.url}>Előző: {task.prev.title}</a>}
+    {task.next && <a class="next" href={task.next.url}>Következő: {task.next.title}</a>}
+  </nav>
+  <p class="report">Hibát találtál ebben a feladatban? <a href={issue}>Jelezd a GitHubon</a>.</p>
+</main>
+</Base>

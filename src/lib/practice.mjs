@@ -34,10 +34,12 @@ async function describeDatabase(name) {
   return tables;
 }
 
-function findChapter(note, wanted) {
+export function findChapter(note, wanted) {
   const [chapterNumber] = wanted.split('.');
-  const chapter = note.chapters.find((c) => /^\d+$/.test(c.number) && Number(c.number) === Number(chapterNumber));
-  if (!chapter) throw new Error(`${note.slug}: nincs ${chapterNumber}. fejezet`);
+  // A szám elöl nullával is állhat (03), a függelékek betűsek (D).
+  const same = (a, b) => a !== '' && a.replace(/^0+(?=\d)/, '') === b.replace(/^0+(?=\d)/, '');
+  const chapter = note.chapters.find((c) => same(c.number, chapterNumber));
+  if (!chapter) throw new Error(`${note.slug}: nincs ${chapterNumber}. fejezet vagy függelék`);
   if (!wanted.includes('.')) return { chapter, url: chapter.url, label: chapterLabel(chapter) };
   const section = chapter.sections.find((s) => s.number === wanted || s.number.replace(/^0+/, '') === wanted);
   if (!section) throw new Error(`${note.slug}: nincs ${wanted}. szakasz`);

@@ -1,0 +1,81 @@
+/* Vizsgakvíz; a közös elemek (.subjects, .explanation, .solved, .quiet, progress) a practice.css-ben vannak */
+.quiz [hidden] { display: none; }
+.quiz h1:focus { outline: none; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.quiz .subjects { margin: 36px 0 20px; }
+.quiz .subjects button { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; width: 100%; min-height: 190px; padding: 26px 28px; border: 0; border-radius: 6px; background: var(--note); color: var(--on-note); font: inherit; text-align: left; cursor: pointer; }
+.quiz .subjects button:disabled { background: none; color: var(--sub); border: 2px dashed var(--line); cursor: default; }
+.quiz .subjects button:enabled:hover b { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 6px; }
+.quiz .subjects .facts { margin-top: auto; font: 650 20px var(--head); }
+.quiz .subjects details { margin-top: 4px; }
+.quiz .subjects table { font-size: 16px; }
+.quiz summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; color: var(--link); }
+.quiz summary:hover { text-decoration: underline; }
+.quiz summary::before { content: '+'; width: 22px; font: 700 20px var(--head); }
+.quiz [open] > summary::before { content: '–'; }
+.quiz-clock label { display: inline-flex; align-items: center; gap: 12px; min-height: 44px; cursor: pointer; }
+.quiz input:is([type='checkbox'], [type='radio']) { flex: none; width: 22px; height: 22px; margin: 0; accent-color: var(--link); }
+.one-topic { margin: 28px 0 0; padding: 4px 0 28px; border-block: 1px solid var(--line); }
+.one-topic p { margin: 0 0 12px; }
+.one-topic div { display: flex; flex-wrap: wrap; gap: 12px; }
+.quiz select, .question-text input { font: inherit; min-height: 48px; padding: 0 12px; border: 1.5px solid var(--sub); border-radius: 4px; background: var(--bg); color: var(--ink); max-width: 100%; }
+.one-topic select { flex: 0 1 460px; min-width: 0; }
+.quiz .button { cursor: pointer; }
+.quiz .button:not(.first) { background: transparent; color: var(--ink); }
+.quiz-message { min-height: 1.6em; font-weight: 700; }
+
+.quiz-bar { position: sticky; top: 0; z-index: 3; background: var(--bg); border-bottom: 1.5px solid var(--line); }
+.quiz-bar .wrap { max-width: 868px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; padding-block: 8px; }
+.quiz-bar .button { min-height: 44px; margin-left: auto; padding: 0 18px; font-size: 17px; }
+.quiz-count, .quiz-time { font: 650 18px var(--head); font-variant-numeric: tabular-nums; }
+.quiz-time.short-time { color: var(--bad); }
+.quiz-ask { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.quiz-ask:empty { display: none; }
+.quiz-ask p { margin: 0; font-weight: 700; flex: 1 1 260px; }
+.quiz-ask .button { margin: 0; }
+.quiz-paper { max-width: 868px; margin: 0 auto; padding: 40px 24px 88px; }
+.quiz-paper h1 { font-size: clamp(32px, 5vw, 54px); font-weight: 750; line-height: 1.05; letter-spacing: -.015em; }
+.quiz-paper h2 { font-size: 27px; margin: 44px 0 8px; }
+.quiz-paper .lead { font-size: 20px; margin: 16px 0 0; }
+.question { padding: 28px 0 32px; border-top: 1px solid var(--line); scroll-margin-top: 76px; overflow-wrap: break-word; }
+.question .number { margin: 0 0 6px; font-size: 16px; color: var(--sub); }
+.question .number b { font-size: 17px; }
+.question-text { font-size: 20px; }
+.question-text p { margin: 0; }
+.question-text input { width: 9em; min-height: 40px; margin: 0 4px; }
+.question-text .blank { padding: 0 1.2em; border-bottom: 2px solid currentColor; }
+.question pre { font-size: 15px; line-height: 1.55; margin: 14px 0 0; padding: 14px 16px; border-radius: 6px; background: var(--box); overflow-x: auto; }
+.question code:not(pre code) { font-size: .88em; background: var(--soft); padding: 1px 4px; border-radius: 3px; overflow-wrap: anywhere; }
+.choices { margin-top: 14px; display: grid; gap: 8px; }
+.choices label { display: flex; align-items: center; gap: 14px; min-height: 52px; padding: 10px 16px; border: 1.5px solid var(--line); border-radius: 6px; cursor: pointer; }
+.choices label:hover { border-color: var(--link); }
+.choices label:has(:checked) { border-color: var(--link); background: var(--sel); }
+.choices span, .pairs span { min-width: 0; }
+.pairs { margin-top: 14px; display: grid; gap: 10px; }
+.pairs label { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 6px 16px; align-items: center; }
+.pairs select { width: 100%; }
+.quiz-end { display: flex; flex-wrap: wrap; gap: 12px; margin: 32px 0 16px; }
+.quiz-end .quiet { min-height: 52px; }
+
+.topic-results li { display: grid; grid-template-columns: minmax(0, 1fr) 200px 64px; gap: 4px 20px; align-items: center; padding: 10px 0; border-top: 1px solid var(--line); }
+.topic-results progress { width: 100%; }
+.topic-results b { text-align: right; font-variant-numeric: tabular-nums; }
+.question .good { color: var(--good); } .question .bad, .question .partial { color: var(--bad); }
+.answers { margin-top: 14px; display: grid; gap: 8px; }
+.answers li { padding: 10px 16px; border-left: 4px solid var(--line); background: var(--box); color: var(--ink); border-radius: 0 6px 6px 0; }
+.question .answers li { color: var(--ink); }
+.answers .good { border-color: var(--good); background: var(--good-box); }
+.answers .bad { border-color: var(--bad); background: var(--bad-box); }
+.answers p { margin: 0; }
+.answers .good b { color: var(--good); } .answers .bad b { color: var(--bad); }
+.answers .why { font-size: 17px; color: var(--sub); }
+.question .explanation { margin: 14px 0 0; }
+.question .explanation p + p { margin-top: 8px; font-size: 17px; }
+/* 44 px magas, hogy telefonon is eltalálható legyen */
+.question .report { margin: 4px 0 0; font-size: 16px; } .report a { display: inline-flex; align-items: center; min-height: 44px; color: var(--sub); }
+.right-ones { margin-top: 28px; }
+.right-ones > summary { font-size: 20px; }
+@media (max-width: 600px) {
+  .pairs label { grid-template-columns: 1fr; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+  .topic-results li { grid-template-columns: 1fr auto; } .topic-results span { grid-column: 1 / -1; }
+}

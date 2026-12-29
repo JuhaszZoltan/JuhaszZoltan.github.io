@@ -269,5 +269,17 @@ export const pathBasics = [
   { note: 'git-github', text: 'Már az első programjaidat is érdemes feltölteni. A saját fejlesztőkörnyezeted fejezete elég.' },
 ];
 
+// A vizsgakvíz kérdéseinek repója.
+export const quizBank = 'ExamQuizBank';
+// A feladatbank repója, és hogy melyik témájához melyik jegyzet való (ennek a színét is kapja).
+export const taskBank = {
+  repo: 'CodingTaskBank',
+  notes: { 'csharp-file-reading': 'csharp-console', 'csharp-linq': 'csharp-console', winforms: 'windows-forms', 'aspnet-api': 'aspnet-web-api', 'aspnet-mvc': 'aspnet-mvc', wpf: 'wpf', maui: 'maui', python: 'python', sql: 'sql-databases' },
+  // Jegyzetben álló teljes feladatsorok, amelyekre a lista a végén mutat.
+  fromNotes: [
+    { note: 'python', chapter: 'E', title: 'Python: teljes vizsgafeladatsorok', description: 'Tizenöt feladatsor az ágazati alapvizsga programozás részéhez, egyenként 60 percre, a könnyebbtől a nehezebb felé. Ezek a Python-jegyzetben vannak, a végükön ott a megoldás is.' },
+  ],
+};
+
 // Félkész oldalak: a nyilvános változatból kimaradnak, a menüpontjuk szürke. Ha egy elkészült, vedd ki innen.
-export const unfinishedPages = ['about', 'cv', 'credits', 'faq', 'blog', 'paths'];
+export const unfinishedPages = ['about', 'cv', 'credits', 'faq', 'blog', 'paths', 'tasks'];

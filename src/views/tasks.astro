@@ -1,0 +1,48 @@
+---
+import Base from '../layouts/Base.astro';
+import '../styles/practice.css';
+import '../styles/tasks.css';
+import { loadTasks } from '../lib/tasks.mjs';
+import { isOpen } from '../lib/unfinished.mjs';
+
+const topics = loadTasks();
+---
+<Base title="Feladatbank" description="Nagyobb programozási feladatok témánként, letölthető forrásfájlokkal: C#, Windows Forms, ASP.NET Core Web API, Python." paper current="tasks">
+<main class="wrap sheet tasks">
+  <h1>Feladatbank</h1>
+  <p class="lead">Nagyobb feladatok, amelyeket a saját gépeden, a saját fejlesztőkörnyezetedben oldasz meg. Témánként a könnyebbtől haladnak a nehezebb felé. Ahol kell hozzájuk adatfájl vagy szkript, azt itt letöltheted.</p>
+  <nav class="topic-links" aria-label="Témák">{topics.map((t) => <a href={`#${t.id}`}>{t.title}</a>)}</nav>
+  {topics.map((t) => (
+    <section class="topic" id={t.id} style={t.note && `--note:${t.note.color}`}>
+      <h2>{t.title}</h2>
+      <p>{t.description}{t.note && !t.fromNote && <Fragment> A témához való jegyzet: <a href={t.note.url}>{t.note.title}</a>.</Fragment>}</p>
+      <ul class:list={['plain-list', t.fromNote && 'compact']}>
+        {t.tasks.map((x) => (
+          <li>
+            <h3><a href={x.url}>{x.title}</a></h3>
+            {x.summaryHtml && <p set:html={x.summaryHtml} />}
+            {x.level && <p class="facts-line">{x.level}, {x.time}{x.files.length > 0 && `, ${x.files.length} forrásfájl`}</p>}
+          </li>
+        ))}
+      </ul>
+    </section>
+  ))}
+  <div class="columns">
+    <section>
+      <h2>Mit jelent a szint?</h2>
+      <p><b>Kezdő:</b> a téma első óráihoz való, tippekkel vagy részletes útmutatóval. <b>Középhaladó:</b> a téma alapjait már önállóan használod. <b>Vizsgaszint:</b> a becslésem szerint akkora falat, mint a technikusi vizsga hasonló része. <b>Haladó:</b> annál hosszabb vagy összetettebb.</p>
+      <p>Az idő becslés, nem határidő.</p>
+    </section>
+    <section>
+      <h2>Honnan tudom, hogy jó?</h2>
+      <p>Minden lapon van minta vagy ellenőrző táblázat: ezzel vesd össze a saját eredményedet. Ha eltér, először a feltételeket, a határértékeket és a beolvasást nézd meg. Mintamegoldás szándékosan nincs.</p>
+    </section>
+    {isOpen('practice') && (
+      <section>
+        <h2>Rövidebbet keresel?</h2>
+        <p>A <a href="/practice/">Gyakorlók</a> között kis feladatok vannak, amelyeket a böngészőben oldasz meg, és az oldal rögtön ellenőrzi őket.</p>
+      </section>
+    )}
+  </div>
+</main>
+</Base>
