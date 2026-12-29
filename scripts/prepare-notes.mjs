@@ -7,7 +7,7 @@ import { cpus } from 'node:os';
 import { dirname, extname, join } from 'node:path';
 import sharp from 'sharp';
 import { github, notes } from '../notes.config.mjs';
-import { readNote } from '../src/lib/source.mjs';
+import { readNote, undatedReleases } from '../src/lib/source.mjs';
 
 const MAX_WIDTH = 1600;
 const only = process.argv.slice(2);
@@ -71,6 +71,21 @@ async function findGames(dir, { repo, games }, tag) {
   return found.filter(Boolean);
 }
 
+/** Ahol a CHANGELOG.md csak a verziószámot írja, ott a kiadás napja a címkézett commit napja. Címke nélküli változat kimarad. */
+function findDates(dir) {
+  const dates = {};
+  for (const version of undatedReleases(dir)) {
+    const tag = `refs/tags/v${version}`;
+    try {
+      git('-C', dir, 'fetch', '--quiet', '--depth', '1', 'origin', `${tag}:${tag}`);
+      dates[version] = git('-C', dir, 'log', '-1', '--format=%cs', tag).trim();
+    } catch {
+      console.warn(`${dir}: a CHANGELOG.md ${version} változatához nincs címke`);
+    }
+  }
+  return dates;
+}
+
 /** A jegyzet mintaprojektjének tervdokumentuma (GDD) a projekt repójának main ágáról. */
 async function prepareProject({ repo, slug, gdd }) {
   const url = `${github}/${repo}.git`;
@@ -106,7 +121,7 @@ for (const note of notes) {
 
   const text = readNote(dir, note) + (note.extras ? readFileSync(join(dir, note.extras.file), 'utf8') : '');
   const images = await convertImages(dir, note.slug, text);
-  info[note.slug] = { tag, images, games: note.games ? await findGames(dir, note, tag) : [] };
+  info[note.slug] = { tag, images, games: note.games ? await findGames(dir, note, tag) : [], dates: findDates(dir) };
   console.log(`${note.slug}: ${tag}, ${Object.keys(images).length} kép`);
 }
 writeFileSync(infoFile, JSON.stringify(info, null, 1));

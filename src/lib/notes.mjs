@@ -1,14 +1,24 @@
 // A letöltött jegyzetek (.notes) feldolgozása: fejezetek, szakaszok, oldalsorrend, kiadások.
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { github, notes as config } from '../../notes.config.mjs';
 import { inlineHtml, plainText, renderMarkdown } from './markdown.mjs';
-import { listChapters, readNote } from './source.mjs';
+import { listChapters, readNote, RELEASE_TITLE } from './source.mjs';
 
 const SECTION_SLUGS = {
   'Összefoglalás': 'summary',
   'Mit ír ki?': 'reading',
   'Mi a hiba?': 'find-the-bug',
+  'Mit látsz?': 'what-you-see',
+  'Mi lesz az eredmény?': 'result',
+  'Mi lesz a színe?': 'colors',
+  'Mekkora?': 'sizes',
+  'Mekkora a doboz?': 'box-size',
+  'Melyik státuszkód?': 'status-codes',
+  'Kapott oldal': 'given-page',
+  'Kapott stíluslap': 'given-stylesheet',
+  'Kapott kód': 'given-code',
+  'Kapott űrlap': 'given-form',
   'Mit ad vissza?': 'what-returns',
   'Gyakorló feladatok': 'practice',
   'Ellenőrizd': 'checklist',
@@ -31,7 +41,8 @@ function splitByHeading(text, level) {
   const parts = [{ title: null, lines: [] }];
   let fence = null;
   for (const line of text.split('\n')) {
-    const bare = line.replace(/^[> \t]+/, '');
+    // A kódblokk idézetben vagy egy listaelem első sorában is nyílhat („1. ```js”).
+    const bare = line.replace(/^(?:[> \t]|\d+[.)] |[-*+] )+/, '');
     const ticks = bare.match(/^`{3,}/)?.[0];
     if (ticks && !fence) fence = ticks;
     else if (ticks && bare.startsWith(fence) && /^`+\s*$/.test(bare)) fence = null;
@@ -81,7 +92,7 @@ function readParts(intro) {
     current = (column ? cells[0] : !cells[0] && cells[1].match(/^\*\*(.+)\*\*$/)?.[1]) || current;
     if (current && /^\d+$/.test(cells[column])) parts[Number(cells[column])] = current;
     // Függelék csak akkor kerül egy csoportba, ha annak nem számozott rész a címe.
-    else if (/^[A-Z]$/.test(cells[column]) && !/^[IVX]+\. /.test(current)) parts[cells[column]] = current;
+    else if (current && /^[A-Z]$/.test(cells[column]) && !/^[IVX]+\. /.test(current)) parts[cells[column]] = current;
   }
   return parts;
 }
@@ -119,14 +130,15 @@ function readChapters(text, slugPrefix = '') {
   };
 }
 
-function readReleases(file, note) {
+function readReleases(file, note, dates = {}) {
   return splitByHeading(readFileSync(file, 'utf8').replaceAll('\r\n', '\n'), 2)
-    .map(({ title, body }) => ({ m: title?.match(/^\[([\d.]+)\] – (\d{4}-\d{2}-\d{2})/), body }))
-    .filter(({ m }) => m)
-    .map(({ m, body }) => ({
-      note, version: m[1], date: m[2],
+    .map(({ title, body }) => ({ m: title?.match(RELEASE_TITLE), body }))
+    .map(({ m, body }) => ({ version: m?.[1], date: m?.[2] ?? dates[m?.[1]], body }))
+    .filter(({ date }) => date)
+    .map(({ version, date, body }) => ({
+      note, version, date,
       body: body.replace(/^\[[^\]]+\]: http.*$/gm, ''),
-      url: `${github}/${note.repo}/releases/tag/v${m[1]}`,
+      url: `${github}/${note.repo}/releases/tag/v${version}`,
     }));
 }
 
@@ -171,7 +183,7 @@ function loadNote(settings, info) {
   // Fejezetenkénti mappáknál a fejezet fájlja → az oldala.
   note.files = Object.fromEntries((note.folders ? listChapters(dir) : []).map(({ file, number }) => [file, `${note.url}${/\d/.test(number) ? number.padStart(2, '0') : number.toLowerCase()}/`]));
   if (settings.project) note.project = loadProject(settings.project, note.url);
-  note.releases = readReleases(join(dir, 'CHANGELOG.md'), note);
+  note.releases = readReleases(join(dir, 'CHANGELOG.md'), note, info.dates);
   note.date = note.releases.find((r) => r.version === note.version)?.date ?? note.releases[0].date;
 
   // Oldalak olvasási sorrendben, az előző és a következő oldallal.
@@ -211,7 +223,9 @@ const resolveLink = ({ note, chapter }) => (href) => {
   if (href === note.main) return note.url;
   if (note.files[href]) return note.files[href];
   if (href === note.extras?.file) return `${note.url}extras/`;
-  return /^([a-z]+:|[#/])/i.test(href) ? href : `${note.repoUrl}/blob/${note.tag}/${href}`;
+  if (/^([a-z]+:|[#/])/i.test(href)) return href;
+  const isDir = statSync(join('.notes', note.repo, href.split('#')[0]), { throwIfNoEntry: false })?.isDirectory();
+  return `${note.repoUrl}/${isDir ? 'tree' : 'blob'}/${note.tag}/${href}`;
 };
 
 /** Az oldal HTML-je. Az intró h2-kkel kezdődik, a többi oldal h3-mal, ezért ott a címsorok egy szinttel feljebb kerülnek. */

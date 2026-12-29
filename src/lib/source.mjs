@@ -37,3 +37,8 @@ function joinFolders(dir, intro) {
 }
 
 export const readNote = (dir, note) => (note.folders ? joinFolders(dir, note.folders.intro) : read(dir, note.main));
+
+// „[0.5.0] – 2026-12-28”, vagy csak „0.5.0”.
+export const RELEASE_TITLE = /^\[?(\d[\d.]*)\]?(?: – (\d{4}-\d{2}-\d{2}))?/;
+export const undatedReleases = (dir) => [...readFileSync(join(dir, 'CHANGELOG.md'), 'utf8').matchAll(/^## (.+)$/gm)]
+  .map(([, title]) => title.match(RELEASE_TITLE)).filter((m) => m && !m[2]).map((m) => m[1]);
