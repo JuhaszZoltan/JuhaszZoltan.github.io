@@ -20,13 +20,16 @@ const latest = notes.map((n) => n.releases[0]).sort((a, b) => b.date.localeCompa
       <p>{NUMBERS[notes.length] ?? notes.length} ingyenes jegyzet C#-ról, Pythonról, webről, adatbázisokról, mobilról és játékfejlesztésről. Olvasd itt a böngészőben, vagy töltsd le PDF-ben.</p>
       <p><a class="button" href="#notes">Melyikkel kezdjem?</a></p>
     </div>
+    <div class="shelf-side">
     <nav class="shelf" aria-label="A jegyzetek polca">
       {shelf.map(({ note, width, shift, height, font }) => (
-        <a href={note.url} style={`width:${width}%;margin-left:min(${shift}%, calc(100% - 218px));--h:${height}px;background:${note.color};color:${note.onColor}`}>
-          <b style={`font-size:${font}`}>{note.short}</b><span>{note.pdfPages} oldal</span>
+        <a href={note.url} class={note.outside && 'outside'} style={`--w:${width}%;--s:${shift}%;--h:${height}px;--note:${note.color};--on-note:${note.onColor};--edge:${note.accent};--edge-dark:${note.accentDark}`}>
+          <b style={`font-size:${font}`}><i>{note.short.split(' – ')[0]} –</i> {note.short.split(' – ')[1]}</b><span>{note.pdfPages} oldal</span>
         </a>
       ))}
     </nav>
+    {notes.some((n) => n.outside) && <p class="legend">Szaggatott keret: nem része a technikusi képzésnek.</p>}
+    </div>
   </section>
   <section class="levels" id="notes">
     <div class="wrap">
@@ -36,8 +39,8 @@ const latest = notes.map((n) => n.releases[0]).sort((a, b) => b.date.localeCompa
           <h3>{point.title}</h3>
           <ul class="plain-list">
             {point.notes.map((slug) => notes.find((n) => n.slug === slug)).map((note) => (
-              <li style={`--note:${note.color}`}>
-                <div><h4><a href={note.url}>{note.title}</a> <Version version={note.releases[0].version} /></h4><p>{note.summary}</p></div>
+              <li class={note.outside && 'outside'} style={`--note:${note.color};--edge:${note.accent};--edge-dark:${note.accentDark}`}>
+                <div><h4><a href={note.url}>{note.title}</a> <Version version={note.releases[0].version} /></h4><p>{note.summary}</p>{note.outside && <p class="tag">Nem része a technikusi képzésnek</p>}</div>
                 <div class="actions"><a href={note.url}>Olvasás</a><a href={note.pdfUrl}>PDF letöltése</a></div>
               </li>
             ))}
