@@ -166,6 +166,17 @@ function loadProject(settings, noteUrl) {
   };
 }
 
+/** Ahol a tartalomjegyzék nem írja a részeket, ott a rész első fejezetének adattáblázata: „| **Rész** | II. rész: Beszéd |”. */
+function readPartsFromChapters(chapters) {
+  const parts = {};
+  let current = 'Bevezetés';
+  for (const { number, body } of chapters) {
+    current = /^[A-Z]$/.test(number) ? 'Függelékek' : body.match(/^\| \*\*Rész\*\* \| (.+?) \|$/m)?.[1].replace(/^([IVX]+\.) rész: /, '$1 ') ?? current;
+    parts[/^\d+$/.test(number) ? Number(number) : number] = current;
+  }
+  return Object.values(parts).some((part) => /^[IVX]+\. /.test(part)) ? parts : {};
+}
+
 function loadNote(settings, info) {
   const dir = join('.notes', settings.repo);
   const note = { ...settings, tag: info.tag, images: info.images, diagrams: info.diagrams, games: info.games ?? [], version: info.tag.slice(1) };
@@ -173,7 +184,8 @@ function loadNote(settings, info) {
   note.repoUrl = `${github}/${note.repo}`;
   note.pdfUrl = `${note.repoUrl}/releases/latest`;
   const main = readChapters(readNote(dir, note));
-  const partOf = readParts(main.intro);
+  const listed = readParts(main.intro);
+  const partOf = Object.keys(listed).length ? listed : readPartsFromChapters(main.chapters);
   note.credits = main.credits;
 
   const intro = { ...heading({ number: '', slug: 'intro', title: 'A jegyzetről' }), body: '', sections: [], bodies: main.intro, kind: 'intro' };

@@ -78,10 +78,11 @@ export const notes = [
     title: '.NET MAUI: WinFormsból mobilra',
     short: '.NET MAUI',
     main: 'maui-notes.md',
-    pdfPages: 157,
+    pdfPages: 161,
     color: '#6C3AA8', onColor: '#FFFFFF', accent: '#6C3AA8', accentDark: '#CDB2F0',
     summary: 'Mobilalkalmazás C#-ban azoknak, akik a Windows Forms alapjait már ismerik. Ugyanaz a kód Androidon és Windowson.',
     needs: 'Visual Studio 2026 a .NET MAUI munkacsomaggal, .NET 10 és egy Android-emulátor.',
+    download: 'a kész mintaprogramok és a feladatok fájljai is, két zipben',
   },
   {
     slug: 'web-basics',
@@ -140,7 +141,7 @@ export const notes = [
     main: 'aspnet-mvc-notes.md',
     part: 'I. rész',
     extras: { file: 'aspnet-mvc-notes-part-2.md', prefix: '', part: 'II. rész: ami a munkahelyen vár', lead: 'A II. részről' },
-    pdfPages: 340,
+    pdfPages: 342,
     pdfVolumes: 2,
     color: '#B02A4C', onColor: '#FFFFFF', accent: '#B02A4C', accentDark: '#F5A3B7',
     summary: 'Teljes webalkalmazás egy kézművesháznak az első oldaltól a közzétételig, majd tovább a webáruházig és az üzemeltetésig.',
@@ -152,7 +153,7 @@ export const notes = [
     title: 'Angular alapok TypeScripttel',
     short: 'Angular',
     folders: { intro: 'tools/intro.md' },
-    pdfPages: 133,
+    pdfPages: 132,
     color: '#F39AC1', onColor: '#15202B', accent: '#A3195B', accentDark: '#F7B5D2',
     summary: 'Webalkalmazás a böngészőben, az első parancstól a kiadásig. Egy ház közös kölcsönzőpolca épül, a végén pedig egy webshop ASP.NET Core Web API-val, annak, aki C#-ban is ír szervert.',
     needs: 'HTML-, CSS- és JavaScript-alapok, Node.js, Angular 22 és Visual Studio Code. A webshophoz Visual Studio 2026 és .NET 10 is.',
@@ -195,6 +196,17 @@ export const notes = [
     summary: 'Képernyőképes útmutató a fiók létrehozásától a beadott repóig és a csoportmunkáig, VS Code-hoz és Visual Studióhoz.',
     needs: 'Visual Studio Code vagy Visual Studio 2026, és Git.',
   },
+  {
+    slug: 'developer-english',
+    repo: 'DeveloperEnglish2027',
+    title: 'Szakmai angol szoftverfejlesztőknek és -tesztelőknek',
+    short: 'Szakmai angol',
+    main: 'developer-english.md',
+    pdfPages: 123,
+    color: '#5F6B1A', onColor: '#FFFFFF', accent: '#5A6618', accentDark: '#CBD67A',
+    summary: 'Hibajegyen, pull requesten, vizsgabemutatón és állásinterjún gyakoroltatja az angolt, önálló felkészüléshez is.',
+    needs: 'Program nem kell. A célszint B1, a fejezetek egymás nélkül is érthetők.',
+  },
 ];
 
 // A főoldal ajánlója.
@@ -204,7 +216,7 @@ export const startingPoints = [
   { title: 'A C# alapjai megvannak', notes: ['windows-forms', 'wpf', 'xunit', 'maui', 'aspnet-web-api', 'aspnet-mvc', 'unity-2d', 'godot'] },
   { title: 'A HTML és a CSS már megy', notes: ['javascript'] },
   { title: 'A HTML, a CSS és a JavaScript már megy', notes: ['angular'] },
-  { title: 'Bármikor jól jön', notes: ['sql-databases', 'git-github'] },
+  { title: 'Bármikor jól jön', notes: ['sql-databases', 'git-github', 'developer-english'] },
 ];
 
 // Tanulási utak. Egy lépés vagy jegyzet (note), vagy olyan téma, amelyhez itt még nincs jegyzet (missing).
