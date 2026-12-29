@@ -2,14 +2,14 @@
 import Base from '../layouts/Base.astro';
 import '../styles/practice.css';
 import '../styles/tasks.css';
-import { LANGUAGES } from '../lib/languages.mjs';
+import { filterOf, LANGUAGES } from '../lib/languages.mjs';
 import { LEVELS, loadTasks } from '../lib/tasks.mjs';
 import { isOpen } from '../lib/unfinished.mjs';
 
 const topics = loadTasks();
 const levelOf = (topic, task) => task.level ?? topic.level;
 const levels = LEVELS.filter((l) => topics.some((t) => t.tasks.some((x) => levelOf(t, x) === l.name)));
-const languages = Object.entries(LANGUAGES).filter(([id]) => topics.some((t) => t.languages.includes(id)));
+const languages = Object.entries(LANGUAGES).filter(([id]) => topics.some((t) => t.tasks.some((x) => x.languages.some((l) => filterOf(l) === id))));
 ---
 <Base title="Feladatbank" description="Nagyobb programozási feladatok témánként, letölthető forrásfájlokkal: C#, Windows Forms, ASP.NET Core Web API, Python." paper current="tasks">
 <main class="wrap sheet tasks">
@@ -35,7 +35,7 @@ const languages = Object.entries(LANGUAGES).filter(([id]) => topics.some((t) => 
       <p>{t.description}{t.taskNotes.length > 0 && <Fragment> A témához való jegyzet{t.taskNotes.length > 1 && 'ek'}: {t.taskNotes.map((n, i) => <Fragment>{i > 0 && ', '}<a href={n.url}>{n.title}</a></Fragment>)}.</Fragment>}</p>
       <ul class:list={['plain-list', t.fromNote && 'compact']}>
         {t.tasks.map((x) => (
-          <li data-level={levelOf(t, x)} data-lang={t.languages.join(' ')}>
+          <li data-level={levelOf(t, x)} data-lang={[...new Set(x.languages.map(filterOf))].join(' ')}>
             <h3><a href={x.url}>{x.title}</a></h3>
             {x.summaryHtml && <p set:html={x.summaryHtml} />}
             {x.level && <p class="facts-line">{x.level}, {x.time}{x.fileCount !== '0' && `, ${x.fileCount} forrásfájl`}</p>}
@@ -74,7 +74,7 @@ const fits = (task: HTMLElement, name: string, value: string) => value === '' ||
 function show() {
   for (const task of tasks) {
     task.hidden = !Object.entries(chosen).every(([name, value]) => fits(task, name, value));
-    // A több nyelven megoldható lap a választott nyelven nyíljon meg.
+    // A több nyelven megoldható lap a választott nyelven nyíljon meg (az adatbázis-kezelő és a keretrendszer nem külön szűrő).
     const link = task.querySelector('a')!, all = task.dataset.lang!.split(' ');
     if (all.length > 1) link.search = all.includes(chosen.lang) ? `?lang=${chosen.lang}` : '';
   }
@@ -100,7 +100,6 @@ for (const group of groups) {
   for (const b of buttons) {
     b.addEventListener('click', () => {
       chosen[name] = b.value;
-      if (name === 'lang' && b.value) try { localStorage.setItem('task-language', b.value); } catch { /* privát mód */ }
       const now = new URLSearchParams(Object.entries(chosen).filter(([, value]) => value)).toString();
       history.replaceState(history.state, '', (now ? `?${now}` : location.pathname) + location.hash);
       show();

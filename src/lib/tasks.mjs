@@ -19,17 +19,27 @@ export const LEVELS = [
 ];
 const size = (bytes) => (bytes < 1024 ? `${bytes} bájt` : `${Math.round(bytes / 1024)} KB`);
 
+const noteBySlug = (slug) => notes.find((n) => n.slug === slug);
+/** A feladat változatai a hozzájuk való jegyzettel; ha nincs megadva nyelv, egyetlen névtelen változat. */
+function variantsOf(topic, languages) {
+  return (languages.length ? languages : [undefined]).map((id) => ({ id, note: noteBySlug(taskBank.languageNotes[id] ?? taskBank.notes[topic.id]) }));
+}
+const unique = (list) => [...new Set(list)].filter(Boolean);
+
 function readTask(topic, task) {
   const path = `${topic.id}/${task.id}`;
   if (!LEVELS.some((l) => l.name === task.level)) throw new Error(`ismeretlen szint: ${task.level}`);
+  const languages = task.languages ?? topic.languages ?? [], unknown = languages.filter((l) => !LANGUAGES[l]);
+  if (unknown.length) throw new Error(`ismeretlen nyelv: ${unknown.join(', ')}`);
+  const several = languages.length > 1, variants = variantsOf(topic, languages);
   const source = readFileSync(join(dir, path, 'README.md'), 'utf8').replaceAll('\r\n', '\n');
   // A cím és a rövid leírás a topics.json-ból kerül az oldal elejére.
   const body = source.replace(/^# .+\n+(?:\*\*.+\*\* Ajánlott idő: .+\n)?/, '');
   if (body === source) throw new Error('a lap nem címmel kezdődik');
   const media = `/media/tasks/${path}/`;
-  const { sources, linkedImages, archives } = taskFiles(join(dir, path), source, topic.languages);
+  const { sources, linkedImages, archives } = taskFiles(join(dir, path), source, languages);
   const files = [...sources, ...linkedImages]
-    .map((name) => ({ name, url: media + name, size: size(statSync(join(dir, path, name)).size), kind: extname(name).slice(1), language: topic.languages.length > 1 ? languageOf(name, topic.languages) : undefined }));
+    .map((name) => ({ name, url: media + name, size: size(statSync(join(dir, path, name)).size), kind: extname(name).slice(1), language: several ? languageOf(name, languages) : undefined }));
   const linked = new Set();
   const resolveLink = (href) => {
     if (/^([a-z]+:|#)/i.test(href)) return notes.find((n) => n.repoUrl === href.replace(/\/$/, ''))?.url ?? href;
@@ -41,15 +51,15 @@ function readTask(topic, task) {
     linked.add(file.name);
     return file.url;
   };
-  const html = renderMarkdown(topic.languages.length > 1 ? markLanguages(body) : body, { images: info.tasks?.images[path] ?? {}, resolveLink, title: task.title, shift: 0 });
+  const html = renderMarkdown(several ? markLanguages(body, languages) : body, { images: info.tasks?.images[path] ?? {}, resolveLink, title: task.title, shift: 0 });
   // A topics.json-ban álló, de a szövegből nem hivatkozott fájl elírt linkre utal.
   const missing = files.filter((f) => !linked.has(f.name)).map((f) => f.name);
   if (missing.length) throw new Error(`a szövegben nincs (ép) link erre: ${missing.join(', ')}`);
   const inline = (text) => renderText(notes[0], text).trim().replace(/^<p>([\s\S]*)<\/p>$/, '$1');
   // A sok képet elég egyben felkínálni; egyenként a szövegből tölthetők le.
   const zips = archives.map(({ name, language }) => ({ name: name.replace('files', task.id), url: media + name, size: size(statSync(join('public', media, name)).size), language }));
-  const counts = [...new Set((topic.languages.length ? topic.languages : [undefined]).map((l) => files.filter((f) => !f.language || f.language === l).length))].sort((a, b) => a - b);
-  return { ...task, files: zips.length ? files.filter((f) => !linkedImages.includes(f.name)) : files, fileCount: counts.join('–'), zips, html, summaryHtml: inline(task.summary), url: `/tasks/${path}/` };
+  const counts = [...new Set(variants.map(({ id: l }) => files.filter((f) => !f.language || f.language === l).length))].sort((a, b) => a - b);
+  return { ...task, languages, variants, notes: unique(variants.map((v) => v.note)), files: zips.length ? files.filter((f) => !linkedImages.includes(f.name)) : files, fileCount: counts.join('–'), zips, html, summaryHtml: inline(task.summary), url: `/tasks/${path}/` };
 }
 
 /** Egy jegyzet kész vizsgafeladatsorai: a szakaszai, a bevezetőjük csillagai szerint a könnyebbtől a nehezebb felé. */
@@ -65,18 +75,15 @@ export function loadTasks() {
   if (loaded) return loaded;
   const errors = [];
   const topics = JSON.parse(readFileSync(join(dir, banks.tasks.list), 'utf8')).topics.map((topic) => {
-    const known = (topic.languages ?? []).filter((l) => LANGUAGES[l] || errors.push(`${topic.id}: ismeretlen nyelv: ${l}`) === 0);
-    return { ...topic, languages: known, taskNotes: [taskBank.notes[topic.id] ?? []].flat().map((slug) => notes.find((n) => n.slug === slug)) };
-  }).map((topic) => ({
-    ...topic,
-    note: topic.taskNotes[0],
-    tasks: topic.tasks.flatMap((task) => {
+    const tasks = topic.tasks.flatMap((task) => {
       try { return [readTask(topic, task)]; } catch (error) { errors.push(`${topic.id}/${task.id}: ${error.message}`); return []; }
-    }),
-  }));
+    });
+    const taskNotes = unique(tasks.flatMap((t) => t.notes));
+    return { ...topic, tasks, taskNotes, note: taskNotes[0] };
+  });
   reportErrors('feladatbank', errors);
   for (const topic of topics) topic.tasks.forEach((t, i) => { t.prev = topic.tasks[i - 1]; t.next = topic.tasks[i + 1]; });
-  const more = taskBank.fromNotes.map((m) => ({ ...m, id: `${m.note}-exams`, note: notes.find((n) => n.slug === m.note), taskNotes: [], tasks: readNoteTasks(m), fromNote: true }));
+  const more = taskBank.fromNotes.map((m) => ({ ...m, id: `${m.note}-exams`, note: noteBySlug(m.note), taskNotes: [], tasks: readNoteTasks(m).map((t) => ({ ...t, languages: m.languages, notes: [] })), fromNote: true }));
   return (loaded = [...topics.filter((t) => t.tasks.length), ...more]);
 }
 
