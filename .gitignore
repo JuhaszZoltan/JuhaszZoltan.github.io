@@ -4,3 +4,7 @@ dist/
 .notes/
 public/media/
 public/practice-engine/
+engines/csharp/out/
+engines/csharp/publish/
+bin/
+obj/

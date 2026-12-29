@@ -3,6 +3,7 @@ import { build } from 'esbuild';
 import { copyFileSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
+import { buildCsharp } from './build-csharp.mjs';
 import { isOpen } from '../src/lib/unfinished.mjs';
 
 const require = createRequire(import.meta.url);
@@ -14,8 +15,9 @@ rmSync(out, { recursive: true, force: true });
 // Amíg a gyakorlók félkészek, a nyilvános változatba a motorjuk sem kerül be. A --always a feladatok ellenőrzéséhez akkor is megépíti.
 if (!isOpen('practice') && !process.argv.includes('--always')) process.exit();
 mkdirSync(join(out, 'runtime', 'pyodide'), { recursive: true });
-const common = { bundle: true, minify: true, target: 'es2023', loader: { '.py': 'text' }, legalComments: 'none', logLevel: 'warning' };
-await build({ ...common, format: 'esm', outdir: out, entryPoints: ['main', 'runner', 'python.worker', 'sql.worker', 'js.worker'].map((n) => `src/practice/${n}.js`), external: ['node:*', 'fs', 'path', 'crypto'] });
+const csharp = buildCsharp(join(out, 'runtime', 'csharp'));
+const common = { bundle: true, minify: true, target: 'es2023', loader: { '.py': 'text' }, legalComments: 'none', logLevel: 'warning', define: { CSHARP_VERSION: JSON.stringify(csharp) } };
+await build({ ...common, format: 'esm', outdir: out, entryPoints: ['main', 'runner', 'python.worker', 'sql.worker', 'js.worker', 'csharp.worker'].map((n) => `src/practice/${n}.js`), external: ['node:*', 'fs', 'path', 'crypto'] });
 await build({ ...common, format: 'iife', outfile: join(out, 'frame.js'), entryPoints: ['src/practice/frame.js'] });
 
 const pyodide = dirname(require.resolve('pyodide/package.json'));

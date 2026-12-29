@@ -26,6 +26,9 @@ jobs:
         with:
           node-version: 22
           cache: npm
+      - uses: actions/setup-dotnet@v6 # a C#-gyakorlók motorjához
+        with:
+          global-json-file: global.json
       - run: npm ci
       - run: npm run prepare-notes
       - run: npm run build

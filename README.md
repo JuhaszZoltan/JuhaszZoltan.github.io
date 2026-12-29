@@ -4,7 +4,7 @@ A programozás jegyzeteim weboldala. A jegyzetek szövege nem itt van: az épít
 
 ## Használat
 
-Node.js 22 kell hozzá.
+Node.js 22 és .NET 10 SDK kell hozzá (az utóbbi a C#-gyakorlók motorjához).
 
 ```sh
 npm ci
@@ -36,6 +36,7 @@ A `.github/workflows/publish.yml` minden push után és naponta egyszer újraép
 | a mermaid-ábrák színe, betűje | `scripts/diagrams.mjs`; az elhelyezésük: `src/styles/site.css` (`.diagram`) |
 | interaktív gyakorlófeladatot írni vagy javítani | `src/exercises/`, a formátum: [`src/exercises/README.md`](src/exercises/README.md); próba: `npm run build-practice`, `npm run check-exercises` |
 | a gyakorlók szerkesztője, futtatása, ellenőrzése | `src/practice/`, a kinézete: `src/styles/practice.css` |
+| a C#-gyakorlók motorja (.NET és Roslyn a böngészőben) | `engines/csharp/`, az építése: `scripts/build-csharp.mjs`; .NET 10 SDK kell hozzá, a változata: `global.json` |
 | vizsgakvíz-kérdést írni vagy javítani | az `ExamQuizBank` repóban, a formátum az ottani README-ben; az a kérdés, amelyiknek nem létező fejezetre mutat a linkje, kimarad |
 | a vizsgakvíz sorsolása, pontozása, felülete | `src/quiz/` (próba: `node --test src/quiz/rules.test.js`), `src/lib/quiz.mjs`, `src/views/quiz.astro`, a kinézete: `src/styles/quiz.css` |
 | feladatot írni vagy javítani a feladatbankba | a `CodingTaskBank` repóban, a felépítés az ottani README-ben; a témák jegyzete és színe: `notes.config.mjs` (`taskBank`) |

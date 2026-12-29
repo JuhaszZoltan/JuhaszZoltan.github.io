@@ -11,7 +11,7 @@ export function el(name, attributes = {}, ...children) {
   return element;
 }
 
-const CLASSES = { input: 'c-input', prompt: 'c-cyan', warn: 'c-yellow', error: 'c-red' };
+const CLASSES = { input: 'c-input', prompt: 'c-cyan', warn: 'c-yellow', error: 'c-red', ...Object.fromEntries(['red', 'green', 'yellow', 'cyan', 'blue', 'magenta', 'gray'].map((c) => [c, `c-${c}`])) };
 export const consoleParts = (parts) => parts.map(([kind, text]) => (CLASSES[kind] ? el('span', { class: CLASSES[kind] }, text) : text));
 
 const LIMIT = 100;

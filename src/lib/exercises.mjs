@@ -6,10 +6,11 @@ export const SUBJECTS = {
   python: { note: 'python', kind: 'python', title: 'Python', language: 'Python 3.14 (Pyodide)' },
   sql: { note: 'sql-databases', kind: 'sql', title: 'SQL', language: 'SQLite (sql.js)' },
   javascript: { note: 'javascript', kind: 'js', title: 'JavaScript', language: 'a böngésződ JavaScriptje' },
+  csharp: { note: 'csharp-console', kind: 'csharp', title: 'C#', language: 'C# 14, .NET 10 (WebAssembly)' },
   web: { note: 'web-basics', kind: 'html', title: 'HTML és CSS', language: 'a böngésződ' },
 };
-const KINDS = ['python', 'sql', 'js', 'page', 'html', 'css'];
-const CODE_LANG = { python: ['python'], sql: ['sql'], js: ['js'], page: ['js'], html: ['html'], css: ['css'] };
+const KINDS = ['python', 'csharp', 'sql', 'js', 'page', 'html', 'css'];
+const CODE_LANG = { python: ['python'], csharp: ['csharp'], sql: ['sql'], js: ['js'], page: ['js'], html: ['html'], css: ['css'] };
 const SECTIONS = ['Kiindulás', 'Tippek', 'Megoldás', 'Ellenőrzés', 'Tipikus hibák', 'Hibás próbák', 'Megjegyzés', 'Oldal', 'Stílus', 'Válaszok', 'Kezdő adatok', 'Más adatok', 'Kikötések'];
 const SETTINGS = ['title', 'chapter', 'level', 'kind', 'database', 'order', 'names'];
 

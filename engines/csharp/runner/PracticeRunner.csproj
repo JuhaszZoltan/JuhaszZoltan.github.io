@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk.WebAssembly">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>PracticeRunner</AssemblyName>
+    <RootNamespace>PracticeRunner</RootNamespace>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <InvariantTimezone>false</InvariantTimezone>
+    <CompressionEnabled>false</CompressionEnabled>
+    <WasmFingerprintAssets>false</WasmFingerprintAssets>
+    <PublishTrimmed>true</PublishTrimmed>
+    <TrimMode>full</TrimMode>
+    <SuppressTrimAnalysisWarnings>true</SuppressTrimAnalysisWarnings>
+    <BlazorWebAssemblyLoadAllGlobalizationData>false</BlazorWebAssemblyLoadAllGlobalizationData>
+    <DebuggerSupport>false</DebuggerSupport>
+    <UseSystemResourceKeys>false</UseSystemResourceKeys>
+    <EventSourceSupport>false</EventSourceSupport>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="5.0.0" />
+    <ProjectReference Include="../console/PracticeConsole.csproj" />
+  </ItemGroup>
+  <!-- Amit a diák programja használhat, abból semmi nem maradhat ki. -->
+  <ItemGroup>
+    <TrimmerRootAssembly Include="PracticeRunner;PracticeConsole;System.Private.CoreLib;System.Runtime;System.Linq;System.Collections;System.Collections.Concurrent;System.Console;System.Memory;System.Threading;System.Threading.Thread;System.Text.RegularExpressions;System.Runtime.Extensions" />
+  </ItemGroup>
+</Project>

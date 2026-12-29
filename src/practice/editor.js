@@ -6,12 +6,13 @@ import { html } from '@codemirror/lang-html';
 import { javascript } from '@codemirror/lang-javascript';
 import { python } from '@codemirror/lang-python';
 import { sql, SQLite } from '@codemirror/lang-sql';
-import { bracketMatching, HighlightStyle, indentOnInput, indentUnit, syntaxHighlighting } from '@codemirror/language';
+import { csharp } from '@codemirror/legacy-modes/mode/clike';
+import { StreamLanguage, bracketMatching, HighlightStyle, indentOnInput, indentUnit, syntaxHighlighting } from '@codemirror/language';
 import { EditorState, Prec, StateEffect, StateField } from '@codemirror/state';
 import { Decoration, EditorView, highlightActiveLineGutter, keymap, lineNumbers } from '@codemirror/view';
 import { tags as t } from '@lezer/highlight';
 
-const LANGUAGES = { python, js: javascript, page: javascript, html: () => html({ autoCloseTags: true }), css, sql: () => sql({ dialect: SQLite, upperCaseKeywords: true }) };
+const LANGUAGES = { python, csharp: () => StreamLanguage.define(csharp), js: javascript, page: javascript, html: () => html({ autoCloseTags: true }), css, sql: () => sql({ dialect: SQLite, upperCaseKeywords: true }) };
 const colors = HighlightStyle.define([
   { tag: [t.keyword, t.bool, t.null, t.self, t.tagName, t.propertyName], color: 'var(--kw)' },
   { tag: [t.special(t.propertyName), t.definition(t.propertyName), t.variableName, t.operator, t.punctuation], color: 'inherit' },
@@ -43,7 +44,7 @@ export function createEditor(parent, { kind, code, label, keys, onChange }) {
       doc: code,
       extensions: [
         lineNumbers(), highlightActiveLineGutter(), history(), indentOnInput(), bracketMatching(), closeBrackets(), marked,
-        indentUnit.of(kind === 'python' ? '    ' : '  '), EditorState.tabSize.of(4), EditorState.phrases.of({}),
+        indentUnit.of(['python', 'csharp'].includes(kind) ? '    ' : '  '), EditorState.tabSize.of(4), EditorState.phrases.of({}),
         Prec.highest(keymap.of(keys)), keymap.of([...closeBracketsKeymap, ...defaultKeymap, ...historyKeymap, indentWithTab]),
         LANGUAGES[kind](), ...(['js', 'page', 'python'].includes(kind) ? [syntaxHighlighting(plainNames)] : []), syntaxHighlighting(colors),
         EditorView.lineWrapping,

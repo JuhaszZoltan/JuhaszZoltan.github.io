@@ -1,6 +1,6 @@
 # Interaktív gyakorlófeladatok
 
-Egy feladat egy fájl: `src/exercises/<tárgy>/NN-angol-nev.md`. A tárgy `python`, `sql`, `javascript` vagy `web` (HTML és CSS). A sorszám csak a sorrendet adja, a címben nem jelenik meg, ezért később is beszúrható közéjük egy új.
+Egy feladat egy fájl: `src/exercises/<tárgy>/NN-angol-nev.md`. A tárgy `python`, `csharp`, `sql`, `javascript` vagy `web` (HTML és CSS). A sorszám csak a sorrendet adja, a címben nem jelenik meg, ezért később is beszúrható közéjük egy új.
 
 ## Kipróbálás
 
@@ -38,6 +38,7 @@ level: 2
 | `kind` | Mit ír a diák? | Alapeset |
 |---|---|---|
 | `python` | Python-program | `python` |
+| `csharp` | konzolos C#-program | `csharp` |
 | `sql` | SQL-utasítás | `sql` |
 | `js` | JavaScript oldal nélkül: konzol és függvények | `javascript` |
 | `page` | JavaScript egy kész oldalhoz | – |
@@ -58,13 +59,13 @@ A fejléc után a feladat szövege áll (Markdown), azután ezek közül annyi, 
 | `## Hibás próbák` | Csak kódblokkok. Az ellenőrző megnézi, hogy megbuknak-e; az oldalra nem kerülnek ki. |
 | `## Megjegyzés` | A sikeres megoldás után jelenik meg. |
 | `## Kikötések` | Mi szerepeljen, és mi ne a kódban (lásd lejjebb). |
-| `## Fájl: names.txt` | Kódblokk: egy fájl a program mellett (Python). Több is lehet. |
+| `## Fájl: names.txt` | Kódblokk: egy fájl a program mellett (Python, C#). Több is lehet. |
 | `## Oldal` | HTML-kódblokk. A `page` és a `css` feladatnál kötelező. |
 | `## Stílus` | CSS-kódblokk a kész oldalhoz. A `css` feladatnál a diák stílusai elé kerül. |
 | `## Válaszok` | A kitalált szerver válaszai (`fetch`). |
 | `## Kezdő adatok`, `## Más adatok` | SQL-utasítások (lásd ott). |
 
-A kódblokk nyelve mindig legyen kiírva: `python`, `sql`, `js`, `html`, `css`, a sima fájlé `text`.
+A kódblokk nyelve mindig legyen kiírva: `python`, `csharp`, `sql`, `js`, `html`, `css`, a sima fájlé `text`.
 
 ### Kikötések
 
@@ -116,6 +117,30 @@ test("Három növény van", check=lambda p: len(p["plants"]) == 3 or fail("Nem h
 | `check` | Függvény, amely a lefutott programot kapja: `p["név"]` egy változó, `p.output`, `p.lines`, `p.eval("kifejezés")`. A `fail(üzenet, várt, kapott)` jelzi a hibát. |
 
 Teljes példa: [`python/03-electricity-bill.md`](python/03-electricity-bill.md) (bemenet és kimenet), [`python/14-mask-card.md`](python/14-mask-card.md) (függvény), [`python/22-watering-list.md`](python/22-watering-list.md) (fájlok).
+
+## C#
+
+A diák teljes konzolos programot ír (top-level utasítások, C# 14, .NET 10), a tizedesjel vessző, mint egy magyar gépen. A motor forrása az `engines/csharp` mappában van, az építéséhez .NET 10 SDK kell. Az „Ellenőrzés” JavaScript, minden `test('név', { … })` friss futás:
+
+```js
+test('A minta', { inputs: [120, '38,5'], output: `
+  Egy oldal: 38,50 Ft
+  Összesen: 4 620 Ft
+` });
+test('A hibaüzenet piros', { inputs: [-3, 2], colors: { 'egész számot írj!': 'red' } });
+```
+
+| Beállítás | Mit néz? |
+|---|---|
+| `inputs` | A begépelt sorok. Mindet be kell olvasnia, és nem kérhet többet. |
+| `output` | A teljes kimenet, a bemenet kérdései nélkül: azok szövege szabad. A közös behúzás lekerül, a sorvégi szóköz nem számít. |
+| `contains` | Egy szöveg vagy tömb: ezek legyenek benne a kimenetben, a kérdésekkel együtt. |
+| `files`, `written` | A program melletti fájlok, illetve amit a programnak írnia kell: `{ 'names.txt': '…' }`. |
+| `colors` | A szövegrész színe: `red`, `green`, `yellow`, `cyan`, `blue`, `magenta`; `out` az alapszín. |
+
+Nem megy: `Console.SetCursorPosition`, `Console.Read`, több szál, hálózat, JSON és NuGet-csomag. A `Console.ReadKey` Entert ad.
+
+Teljes példa: [`csharp/04-egg-boxes.md`](csharp/04-egg-boxes.md).
 
 ## SQL
 

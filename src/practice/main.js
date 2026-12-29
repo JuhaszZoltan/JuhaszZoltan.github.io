@@ -1,5 +1,6 @@
 // A gyakorlók oldala a böngészőben: szerkesztő, futtatás, ellenőrzés, tippek, haladás.
 import { createEditor } from './editor.js';
+import { CSHARP_STORE } from './csharp-store.js';
 import * as runner from './runner.js';
 import * as store from './store.js';
 import { consoleParts, el, errorBox, report, table } from './view.js';
@@ -7,9 +8,14 @@ import { consoleParts, el, errorBox, report, table } from './view.js';
 const isPage = (kind) => ['page', 'html', 'css'].includes(kind);
 const LOADING = {
   python: 'Betöltöm a Pythont. Az első alkalommal ez néhány megabájt letöltése…',
-  sql: 'Betöltöm az adatbázist…', js: 'Indítom…', page: 'Indítom…', html: 'Indítom…', css: 'Indítom…',
+  csharp: 'Betöltöm a C#-ot…', sql: 'Betöltöm az adatbázist…', js: 'Indítom…', page: 'Indítom…', html: 'Indítom…', css: 'Indítom…',
 };
-const EDITOR_LABEL = { python: 'A programod (Python)', sql: 'A lekérdezésed (SQL)', js: 'A programod (JavaScript)', page: 'A script.js (JavaScript)', html: 'Az oldalad (HTML)', css: 'A stíluslapod (CSS)' };
+const EDITOR_LABEL = { python: 'A programod (Python)', csharp: 'A Program.cs (C#)', sql: 'A lekérdezésed (SQL)', js: 'A programod (JavaScript)', page: 'A script.js (JavaScript)', html: 'Az oldalad (HTML)', css: 'A stíluslapod (CSS)' };
+
+const notCompiled = ({ error }) => /^CS\d+$/.test(error?.type);
+
+/** Letöltötte-e már a böngésző a C#-ot. */
+const isStored = async () => { try { return await caches.has(CSHARP_STORE); } catch { return false; } };
 
 /** Egy feladat. root: benne a feladat adatai (script), a tippek helye (.hints) és a munkaasztal (.desk). */
 export function mount(root) {
@@ -65,7 +71,7 @@ export function mount(root) {
     try {
       if (!state.loaded) {
         status.textContent = LOADING[kind];
-        await runner.load(kind);
+        await runner.load(kind, (done) => { status.textContent = done < 1 ? `Letöltöm a C#-ot: ${Math.round(done * 100)}%` : 'Letöltve, indítom a C#-ot…'; });
         state.loaded = true;
       }
       status.textContent = doing;
@@ -73,7 +79,8 @@ export function mount(root) {
       const slow = setTimeout(() => { if (!isPage(kind)) stopButton.hidden = false; }, 600);
       try { await action(); } finally { clearTimeout(slow); }
     } catch (error) {
-      if (!(error instanceof runner.Stopped)) { state.loaded = false; console.error(error); }
+      state.loaded = false; // leállítás és hiba után új szál indul
+      if (!(error instanceof runner.Stopped)) console.error(error);
       status.textContent = '';
       results.replaceChildren(errorBox(error instanceof runner.Stopped ? { message: error.message } : { message: error.message, hint: 'Ez nem a te hibád. Próbáld újra, vagy töltsd be újra az oldalt.' }));
     } finally {
@@ -91,7 +98,7 @@ export function mount(root) {
       if (fresh) results.replaceChildren();
       if (isPage(kind)) { await showPage(); status.textContent = ''; return; }
       const result = await runner.run(exercise, editor.code, state.inputs, state.seed);
-      status.textContent = result.needInput ? 'A program a bemenetedre vár.' : result.error ? 'A program hibával leállt.' : 'Lefutott.';
+      status.textContent = result.needInput ? 'A program a bemenetedre vár.' : notCompiled(result) ? 'Nem fordult le.' : result.error ? 'A program hibával leállt.' : 'Lefutott.';
       if (kind === 'sql') showTables(result); else showConsole(result);
       if (result.error?.line) editor.mark(result.error.line);
     }, 'Fut…');
@@ -107,7 +114,7 @@ export function mount(root) {
       field = el('input', { type: 'text', 'aria-label': 'Bemenet', autocomplete: 'off', autocapitalize: 'off', enterkeyhint: 'enter' });
       screen.append(el('form', { onsubmit(event) { event.preventDefault(); state.inputs.push(field.value); field.disabled = true; run(false).then(() => output.querySelector('.console input')?.focus()); } }, field, el('button', { type: 'submit' }, 'Enter')));
     } else if (!parts.length && !error) screen.append(el('span', { class: 'c-gray' }, '(a program nem írt ki semmit)'));
-    output.replaceChildren(el('h3', {}, 'Kimenet'), screen, ...(error ? [errorBox(error)] : []),
+    output.replaceChildren(...(notCompiled({ error }) ? [] : [el('h3', {}, 'Kimenet'), screen]), ...(error ? [errorBox(error)] : []),
       ...Object.entries(written).flatMap(([name, text]) => [el('h3', {}, 'A program ezt írta: ', el('code', {}, name)), el('pre', { class: 'file', tabindex: '0' }, text)]));
     if (field && state.inputs.length === 0) field.focus();
   }
@@ -159,7 +166,7 @@ export function mount(root) {
         state.solution = true;
       } else {
         store.set(id, { code, tries: ++state.tries });
-        status.textContent = result.error ? (kind === 'sql' ? 'Az utasítás nem fut le.' : 'A program hibával leáll, ezért nem tudtam végignézni.') : result.tests.length > 1 ? `${result.tests.length} próbából ${good} sikerült.` : 'Még nem jó.';
+        status.textContent = result.error ? (kind === 'sql' ? 'Az utasítás nem fut le.' : notCompiled(result) ? 'Nem fordult le.' : 'A program hibával leáll, ezért nem tudtam végignézni.') : result.tests.length > 1 ? `${result.tests.length} próbából ${good} sikerült.` : 'Még nem jó.';
       }
       showHints();
       root.dispatchEvent(new CustomEvent('practice:change', { bubbles: true }));
@@ -182,6 +189,7 @@ export function mount(root) {
     if (focusLast) items.at(-1)?.focus();
   }
   showHints();
+  if (kind === 'csharp') isStored().then((stored) => { if (!stored && !state.busy && !status.textContent) status.textContent = 'Az első futtatáskor letöltődik a C# fordítója és futtatókörnyezete, kb. 7 MB. Utána a böngésződ megjegyzi, nem tölti le újra.'; });
   if (isPage(kind)) run(true);
 }
 

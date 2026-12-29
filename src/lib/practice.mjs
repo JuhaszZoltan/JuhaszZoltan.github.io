@@ -9,11 +9,12 @@ const require = createRequire(import.meta.url);
 export const LEVELS = ['', 'könnyű', 'közepes', 'nehezebb'];
 const INTRO = {
   python: 'Írd meg a programot a böngésződben, futtasd, és ellenőriztesd. Nem kell hozzá semmit telepítened.',
+  csharp: 'Konzolos programok a böngésződben: a kódodat valódi C#-fordító fordítja le. Az első futtatás kb. 7 MB letöltés.',
   sql: 'Valódi adatbázis fut a böngésződben. Nem tudod elrontani: minden futtatás tiszta adatokkal indul.',
   javascript: 'Függvények, események, adatok a szerverről: a kódod azonnal lefut, és rögtön látod az eredményt.',
   web: 'Írd át az oldalt vagy a stíluslapot, és nézd, hogyan változik.',
 };
-const FENCES = { python: 'python', sql: 'sql', js: 'js', page: 'js', html: 'html', css: 'css' };
+const FENCES = { python: 'python', csharp: 'csharp', sql: 'sql', js: 'js', page: 'js', html: 'html', css: 'css' };
 const block = (code, lang) => `\`\`\`\`${lang}\n${code}\n\`\`\`\``;
 
 const databases = {};
