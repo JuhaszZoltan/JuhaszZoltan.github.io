@@ -183,7 +183,7 @@ export const notes = [
     outside: true,
     folders: { intro: 'tools/part-1.md' },
     games: 'tools/export_games.py',
-    pdfPages: 450,
+    pdfPages: 452,
     pdfVolumes: 3,
     color: '#3A78A8', onColor: '#FFFFFF', accent: '#2B6490', accentDark: '#93C6EA',
     summary: 'Minden fejezet egy kész kis játék, más műfajban és más hangulatban: kalandkönyv, Pong, Snake, aknakereső, túlélő aréna, tower defense, pakliépítős.',
