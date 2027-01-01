@@ -18,7 +18,7 @@ export const notes = [
     short: 'Python – Basics',
     main: 'python-notes.md',
     extras: { file: 'python-appendices.md', prefix: 'appendix', part: 'Kiegészítők' },
-    pdfPages: 188,
+    pdfPages: 191,
     color: '#F5C83A', onColor: '#15202B', accent: '#7A5C00', accentDark: '#F5C83A',
     summary: 'Teljesen kezdőknek. Az alapfogalmakkal és a telepítéssel indul, és az ágazati alapvizsgára készít fel.',
     needs: 'Visual Studio Code és Python 3.12 vagy újabb.',
